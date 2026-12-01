@@ -1,17 +1,28 @@
 // Harmony rules from DESIGN.md:
-// - the chord engine uses Dorian on the user's root
+// - the chord engine uses Dorian on the user's root, with two chords borrowed from the natural minor (iv7, ♭VImaj7)
 // - melodic notes (bells, arps, sparse notes) use minor pentatonic on the same root
 
 export const NOTE_NAMES = ['C', 'C♯', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'A♭', 'A', 'B♭', 'B'] as const;
 
 export const DORIAN = [0, 2, 3, 5, 7, 9, 10] as const;
+/** The natural minor: the scale the borrowed chords come from (a minor sixth where Dorian has a major one). */
+export const AEOLIAN = [0, 2, 3, 5, 7, 8, 10] as const;
 export const MINOR_PENTATONIC = [0, 3, 5, 7, 10] as const;
 
 /** Dorian degrees the chord engine may use. vi° (half-diminished) is left out: it is not mellow. */
 export const CHORD_DEGREES = [0, 1, 2, 3, 4, 6] as const;
 
-const ROMAN = ['i', 'ii', '♭III', 'IV', 'v', 'vi°', '♭VII'];
-const SUFFIX = ['m7', 'm7', 'maj7', 'add9', 'm7', 'm7♭5', 'maj7'];
+/**
+ * Chords borrowed from the natural minor, numbered after the seven Dorian degrees: 7 is iv7 and 8 is ♭VImaj7, the
+ * minor-key sound of lo-fi and R&B (ridgeclub's "biting bullets" turns on iv7, ♭VImaj7 and i7). They are only ever
+ * written into a loop (chords.ts), never swapped in. The minor pentatonic the melodies use fits over both.
+ */
+export const BORROWED_IV = 7;
+export const BORROWED_VI = 8;
+const BORROWED: Record<number, number[]> = { [BORROWED_IV]: [5, 8, 12, 15], [BORROWED_VI]: [8, 12, 15, 19] };
+
+const ROMAN = ['i', 'ii', '♭III', 'IV', 'v', 'vi°', '♭VII', 'iv', '♭VI'];
+const SUFFIX = ['m7', 'm7', 'maj7', 'add9', 'm7', 'm7♭5', 'maj7', 'm7', 'maj7'];
 
 /** Scale steps stacked on each degree. IV uses add9 instead of a dominant 7th to stay soft. */
 function stackFor(degree: number): number[] {
@@ -20,8 +31,9 @@ function stackFor(degree: number): number[] {
 
 export const midiToFreq = (midi: number): number => 440 * Math.pow(2, (midi - 69) / 12);
 
-/** Semitone offsets of a Dorian chord above the key root, lowest first (may exceed 12). */
+/** Semitone offsets of a chord above the key root, lowest first (may exceed 12). */
 export function chordTones(degree: number): number[] {
+  if (BORROWED[degree]) return BORROWED[degree];
   return stackFor(degree).map((s) => {
     const idx = degree + s;
     return DORIAN[idx % 7] + 12 * Math.floor(idx / 7);
@@ -35,6 +47,8 @@ export interface ChordInfo {
   rootPc: number;
   name: string;
   roman: string;
+  /** The scale the chord comes from (pitch classes from the key root): Dorian, or the natural minor if borrowed. */
+  scale: number[];
 }
 
 const chordCache = new Map<string, ChordInfo>();
@@ -50,6 +64,7 @@ export function chordInfo(root: number, degree: number): ChordInfo {
       rootPc: pcs[0],
       name: NOTE_NAMES[pcs[0]] + SUFFIX[degree],
       roman: ROMAN[degree],
+      scale: (BORROWED[degree] ? AEOLIAN : DORIAN).map((i) => (root + i) % 12),
     };
     chordCache.set(key, info);
   }

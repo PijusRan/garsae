@@ -17,6 +17,9 @@ const TEMPLATES: number[][] = [
   [0, 3, 6, 4],
   [0, 1, 2, 3],
   [0, 6, 3, 4],
+  // Minor-key loops on the borrowed iv7 and ♭VImaj7 (theory.ts), the turn of lo-fi and R&B.
+  [0, 7, 8, 6],
+  [0, 8, 7, 6],
 ];
 
 const randomBars = (): number => weightedPick([2, 3, 4], [3, 1, 3]);

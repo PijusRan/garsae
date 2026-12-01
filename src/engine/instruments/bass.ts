@@ -3,7 +3,7 @@ import { movementDepth, noteDensity } from '../evolution';
 import { cleanupAt, envelope, glide } from '../params';
 import { chance, clamp, pick, rand } from '../random';
 import { saturationCurve } from '../synth';
-import { DORIAN, midiToFreq, placeInRange } from '../theory';
+import { midiToFreq, placeInRange } from '../theory';
 import type { Core, Instrument, StepInfo } from '../types';
 import { compared, modelVoice, tileVoice } from '../models/host';
 
@@ -90,7 +90,8 @@ export function createWalk(core: Core): Instrument {
   /** Where the last bar's line was heading: this bar starts there. */
   let target: number | null = null;
 
-  const scaleOf = (s: StepInfo) => DORIAN.map((i) => (s.root + i) % 12);
+  // The chord's own scale: a borrowed chord walks in the natural minor, so its passing notes never clash with it.
+  const scaleOf = (s: StepInfo) => s.chord.scale;
   /** Every note in range with one of these pitch classes. */
   const notesOf = (pcs: number[]) => {
     const found: number[] = [];
