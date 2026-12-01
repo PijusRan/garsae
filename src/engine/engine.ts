@@ -2,7 +2,7 @@
 // the UI only sends commands such as setTile / setTileVolume / setEvolution.
 import { TILES, TILE_BY_ID, type TileId } from '../tiles';
 import { ChordEngine } from './chords';
-import { createAmbientPulse, createBossa, createBreakbeat, createDnb, createDub, createHandDrums, createLofi, createMotorik, createTechno, createTripHop } from './drums/genres';
+import { createAmbientPulse, createBossa, createBreakbeat, createDnb, createDub, createHandDrums, createLofi, createMotorik, createRnb, createTechno, createTripHop } from './drums/genres';
 import { create808, createFmBass, createFretless, createGlide, createMuted, createPulse, createReese, createRolling, createSub, createWalk } from './instruments/bass';
 import { createChoir, createEPiano, createFeltPiano, createStrings, createTapeFlute, createVibes } from './instruments/keys';
 import { createCrackle, createHum, createNoise, createWind } from './instruments/atmosphere';
@@ -11,6 +11,7 @@ import { HANDOVER_GRACE_LOOPS, handoverChance, handoverCooldownBars } from './ev
 import { chance, pick } from './random';
 import { createArp, createBells, createDrone, createPad } from './instruments/pads';
 import { createSaxLoops } from './instruments/sax';
+import { createSaxChords, createSaxLead } from './instruments/saxparts';
 import { Master, type ModulationSettings } from './master';
 import { comparedGenerator, type Alternates, type Models } from './models/host';
 import { NoiseBank } from './noise';
@@ -31,6 +32,8 @@ const FACTORIES: Record<TileId, InstrumentFactory> = {
   vibes: createVibes,
   flute: createTapeFlute,
   sax: createSaxLoops,
+  saxchords: createSaxChords,
+  saxlead: createSaxLead,
   sub: createSub,
   walk: createWalk,
   pulse: createPulse,
@@ -51,6 +54,7 @@ const FACTORIES: Record<TileId, InstrumentFactory> = {
   triphop: createTripHop,
   dnb: createDnb,
   bossa: createBossa,
+  rnb: createRnb,
   crackle: createCrackle,
   wind: createWind,
   hum: createHum,

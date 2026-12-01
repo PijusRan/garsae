@@ -45,7 +45,7 @@ function drumBus(
   return { input, output };
 }
 
-const GENRES: Record<'lofi' | 'techno' | 'dub' | 'ambient' | 'hands' | 'motorik' | 'triphop' | 'dnb' | 'bossa', GenreDef> = {
+const GENRES: Record<'lofi' | 'techno' | 'dub' | 'ambient' | 'hands' | 'motorik' | 'triphop' | 'dnb' | 'bossa' | 'rnb', GenreDef> = {
   // Lo-fi hip hop: lazy boom-bap, heavy swing, dusty and darkened.
   lofi: {
     faust: 'lofi',
@@ -236,6 +236,47 @@ const GENRES: Record<'lofi' | 'techno' | 'dub' | 'ambient' | 'hands' | 'motorik'
     fills: [{ voice: 'rim', pattern: '.gog', opts: { tone: 0.82 } }],
     chain: (ctx) => drumBus(ctx, { highpass: 40, lowpass: 11000, drive: 1.2, threshold: -24, ratio: 2, release: 0.15, gain: 0.95 }),
   },
+
+  // R&B: the slow, laid-back beat under ridgeclub's sax. A deep 808 kick that skips ahead of beat 3, a soft snare with
+  // a clap on it on 2 and 4, swung 16th hats with ghosted ones between, a cross-stick answering. The whole kit goes
+  // through a resonant lowpass that drifts slowly, so it is heard as if through a wall: R&B's filtered drums.
+  rnb: {
+    faust: 'rnb',
+    swing: 0.22,
+    humanize: 0.008,
+    tracks: [
+      { voice: 'kick', pattern: 'X......x..x.....', core: true, opts: { decay: 1.1 } },
+      { voice: 'snare', pattern: '....X.......X...', core: true, echo: true, gain: 0.8 },
+      { voice: 'clap', pattern: '....x.......x...', core: true, echo: true, gain: 0.55 },
+      { voice: 'hat', pattern: 'x.o.xgo.x.o.xgog', gain: 0.7 },
+      { voice: 'rim', pattern: '..........g....g', gain: 0.45 },
+      { voice: 'kick', pattern: '.............g..', gain: 0.5, opts: { decay: 0.7 } },
+    ],
+    // A hat roll into the next bar, and now and then a ghosted snare.
+    fills: [
+      { voice: 'hat', pattern: 'gggo', opts: { decay: 0.7 } },
+      { voice: 'snare', pattern: '..g.', opts: { decay: 0.8 } },
+    ],
+    chain(ctx) {
+      const bus = drumBus(ctx, { highpass: 32, lowpass: 12000, drive: 1.5, threshold: -22, ratio: 3, release: 0.12, gain: 1 });
+      const filter = new BiquadFilterNode(ctx, { type: 'lowpass', frequency: 1300, Q: 2.2 });
+      // The filter breathes over about forty seconds, between a muffled 850 Hz and an opener 1.75 kHz.
+      const lfo = new OscillatorNode(ctx, { frequency: 1 / 40 });
+      const depth = new GainNode(ctx, { gain: 450 });
+      lfo.connect(depth).connect(filter.frequency);
+      lfo.start();
+      const output = new GainNode(ctx, { gain: 1 });
+      bus.output.connect(filter).connect(output);
+      // A short, dark slap on the snare and clap, filtered with the rest.
+      const echo = new GainNode(ctx, { gain: 0.4 });
+      const delay = new DelayNode(ctx, { maxDelayTime: 1, delayTime: 0.11 });
+      const dark = new BiquadFilterNode(ctx, { type: 'lowpass', frequency: 2000 });
+      const feedback = new GainNode(ctx, { gain: 0.25 });
+      echo.connect(delay).connect(dark).connect(feedback).connect(delay);
+      dark.connect(filter);
+      return { input: bus.input, output, echo };
+    },
+  },
 };
 
 /**
@@ -357,6 +398,7 @@ export const createMotorik = createPatternGenre('motorik', GENRES.motorik);
 export const createTripHop = createPatternGenre('triphop', GENRES.triphop);
 export const createDnb = createPatternGenre('dnb', GENRES.dnb);
 export const createBossa = createPatternGenre('bossa', GENRES.bossa);
+export const createRnb = createPatternGenre('rnb', GENRES.rnb);
 
 // ---------------------------------------------------------------- breakbeat
 

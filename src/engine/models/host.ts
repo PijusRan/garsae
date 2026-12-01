@@ -13,9 +13,9 @@ import type { Core, Instrument } from '../types';
 
 export type { DrumKit };
 
-export type ModelName = 'strings' | 'choir' | 'piano' | 'bells' | 'walk' | 'muted' | 'b808' | 'sax';
+export type ModelName = 'strings' | 'choir' | 'piano' | 'bells' | 'walk' | 'muted' | 'b808' | 'sax' | 'saxchords' | 'saxlead';
 /** The genres that play on Faust kits. */
-export type KitName = 'lofi' | 'techno' | 'dub' | 'ambient' | 'triphop' | 'motorik';
+export type KitName = 'lofi' | 'techno' | 'dub' | 'ambient' | 'triphop' | 'motorik' | 'rnb';
 export type Vowel = 'oo' | 'oh' | 'ah';
 
 export interface ModelVoice {

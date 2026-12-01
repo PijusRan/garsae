@@ -16,6 +16,8 @@ export const lt: Strings = {
     vibes: { name: 'Vibrafonas', hint: 'Minkšti smūgiai, lėtas virpesys' },
     flute: { name: 'Juostinė fleita', hint: 'Ilgos natos su kvėpavimu' },
     sax: { name: 'Saksofono kilpos', hint: 'Sluoksniuotas, apdorotas saksofonas' },
+    saxchords: { name: 'Saksofono akordai', hint: 'Aiškūs akordai, kilpos ritmas' },
+    saxlead: { name: 'Saksofono melodija', hint: 'Sielinga melodija viršuje' },
 
     sub: { name: 'Sub bosas', hint: 'Gilūs akordų pagrindai' },
     walk: { name: 'Vaikštantis bosas', hint: 'Šiltas, klajojantis' },
@@ -38,6 +40,7 @@ export const lt: Strings = {
     triphop: { name: 'Trip hop', hint: 'Lėtas, sunkus, dulkėtas' },
     dnb: { name: 'Liquid DnB', hint: 'Greitas, lengvas ritmas' },
     bossa: { name: 'Bosa nova', hint: 'Klavė ir švelnus pulsas' },
+    rnb: { name: 'R&B', hint: 'Lėtas, svinguojantis, prislopintas' },
 
     crackle: { name: 'Vinilo traškesys', hint: 'Dulkės ir spragsėjimas' },
     wind: { name: 'Vėjas', hint: 'Judantis oras' },

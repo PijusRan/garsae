@@ -6,23 +6,25 @@ import piano from '../faust/gen/piano';
 import strings from '../faust/gen/strings';
 import walk from '../faust/gen/walk';
 import sax from '../faust/gen/sax';
+import saxLead from '../faust/gen/sax_lead';
 import kitAmbient from '../faust/gen/kit_ambient';
 import kitDub from '../faust/gen/kit_dub';
 import kitLofi from '../faust/gen/kit_lofi';
 import kitMotorik from '../faust/gen/kit_motorik';
 import kitTechno from '../faust/gen/kit_techno';
 import kitTriphop from '../faust/gen/kit_triphop';
+import kitRnb from '../faust/gen/kit_rnb';
 import bass808 from '../faust/gen/bass_808';
 import bassMuted from '../faust/gen/bass_muted';
 import type { Voice } from '../drums/voices';
 import { createKit } from '../faust/kit';
 import { compile, FaustNode, loadProcessor, VoicePool } from '../faust/node';
 import type { FaustModel } from '../faust/types';
-import { clamp } from '../random';
+import { chance, clamp } from '../random';
 import { midiToFreq } from '../theory';
 import type { KitName, ModelHost, ModelName, ModelVoice } from './host';
 
-const MODELS: Record<ModelName, FaustModel> = { strings, choir, piano, bells, walk, muted: bassMuted, b808: bass808, sax };
+const MODELS: Record<ModelName, FaustModel> = { strings, choir, piano, bells, walk, muted: bassMuted, b808: bass808, sax, saxchords: sax, saxlead: saxLead };
 
 /** The genres that play on Faust kits: the model, its voices in slot order, and a trim. */
 const KITS: Record<KitName, { model: FaustModel; slots: Voice[]; trim: number }> = {
@@ -32,6 +34,7 @@ const KITS: Record<KitName, { model: FaustModel; slots: Voice[]; trim: number }>
   ambient: { model: kitAmbient, slots: ['kick', 'shaker', 'tom'], trim: 2.14 },
   triphop: { model: kitTriphop, slots: ['kick', 'snare', 'hat', 'rim'], trim: 1.64 },
   motorik: { model: kitMotorik, slots: ['kick', 'snare', 'hat', 'tom'], trim: 2.6 },
+  rnb: { model: kitRnb, slots: ['kick', 'snare', 'clap', 'hat', 'rim'], trim: 2 },
 };
 
 /**
@@ -49,6 +52,8 @@ const TRIM: Record<ModelName, number> = {
   muted: 9.1,
   b808: 4.3,
   sax: 0.9,
+  saxchords: 1,
+  saxlead: 1,
 };
 
 type Compiled = Awaited<ReturnType<typeof compile>>;
@@ -125,6 +130,39 @@ const MAKERS: Record<ModelName, (ctx: BaseAudioContext, c: Compiled) => ModelVoi
   muted: (ctx, c) => held(ctx, 'muted', c, 2, 0.1, false).voice,
   // Each looped note is breathed afresh, and swells out over most of a second.
   sax: (ctx, c) => held(ctx, 'sax', c, 6, 1, false).voice,
+  // The same horn for the sax chords, quicker to speak and drier: each chord is heard as it changes.
+  saxchords: (ctx, c) => {
+    const { voice, fx } = held(ctx, 'saxchords', c, 6, 0.4, false);
+    for (const [name, value] of Object.entries({ rise: 0.12, fall: 0.35, oct: 0.3, shim: 0.15, wet: 0.4 })) {
+      fx.param(name).setValueAtTime(value, 0);
+    }
+    return voice;
+  },
+  saxlead: (ctx, c) => {
+    // A soloist's inflections: most longer notes scoop up into pitch from a semitone under, and now and then a long
+    // one falls off at its end.
+    const { fx, output } = start(ctx, 'saxlead', c);
+    const pool = new VoicePool(2);
+    return {
+      output,
+      note(t, midi, hold, vel) {
+        const until = t + Math.max(hold, 0.05);
+        const { voice } = pool.take(t, midi, until, 0.3);
+        const f = midiToFreq(midi);
+        const freq = fx.param(`freq${voice}`);
+        freq.cancelScheduledValues(t);
+        fx.hold(voice, t, until, { freq: f, vel: clamp(vel, 0, 1) }, false);
+        if (hold > 0.35 && chance(0.45)) {
+          freq.setValueAtTime(f * 2 ** (-1 / 12), t);
+          freq.linearRampToValueAtTime(f, t + 0.1);
+        }
+        if (hold > 1 && chance(0.25)) {
+          freq.setValueAtTime(f, until);
+          freq.linearRampToValueAtTime(f * 2 ** (-3 / 12), until + 0.3);
+        }
+      },
+    };
+  },
   b808: (ctx, c) => {
     // One boom at a time: each new note chokes the one before, which otherwise rings past it.
     const { voice, fx } = held(ctx, 'b808', c, 2, 0.05, false);

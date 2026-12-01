@@ -4,11 +4,11 @@ export type Category = 'pads' | 'bass' | 'drums' | 'texture' | 'effects';
 
 export const TILE_IDS = [
   // pads / melodies
-  'pad', 'bells', 'arp', 'drone', 'epiano', 'choir', 'piano', 'strings', 'vibes', 'flute', 'sax',
+  'pad', 'bells', 'arp', 'drone', 'epiano', 'choir', 'piano', 'strings', 'vibes', 'flute', 'sax', 'saxchords', 'saxlead',
   // bass
   'sub', 'walk', 'pulse', 'glide', 'fm', 'rolling', 'reese', 'fretless', 'b808', 'muted',
   // drums (one tile per genre)
-  'lofi', 'techno', 'dub', 'ambient', 'breaks', 'hands', 'motorik', 'triphop', 'dnb', 'bossa',
+  'lofi', 'techno', 'dub', 'ambient', 'breaks', 'hands', 'motorik', 'triphop', 'dnb', 'bossa', 'rnb',
   // texture (room sounds and noise colours)
   'crackle', 'wind', 'hum',
   'brown', 'pink', 'green',
@@ -52,6 +52,8 @@ export const TILES: TileMeta[] = [
   { id: 'vibes', category: 'pads', name: 'Vibraphone', hint: 'Soft mallets, slow shimmer', defaultVolume: 0.5, level: 1.73, reverb: 0.4, family: 'melodic' },
   { id: 'flute', category: 'pads', name: 'Tape flute', hint: 'Long, breathy notes', defaultVolume: 0.45, level: 0.919, reverb: 0.4, family: 'sustained' },
   { id: 'sax', category: 'pads', name: 'Sax loops', hint: 'Layered, processed saxophone', defaultVolume: 0.5, level: 0.58, reverb: 0.2, family: 'sustained' },
+  { id: 'saxchords', category: 'pads', name: 'Sax chords', hint: 'Clear changes, looped rhythm', defaultVolume: 0.5, level: 0.605, reverb: 0.15, family: 'melodic' },
+  { id: 'saxlead', category: 'pads', name: 'Sax lead', hint: 'A soulful line on top', defaultVolume: 0.45, level: 1.23, reverb: 0.2, family: 'melodic' },
 
   { id: 'sub', category: 'bass', name: 'Sub bass', hint: 'Deep chord roots', defaultVolume: 0.5, level: 0.287, reverb: 0, family: 'deep' },
   { id: 'walk', category: 'bass', name: 'Walking bass', hint: 'Warm, wandering', defaultVolume: 0.5, level: 0.392, reverb: 0.05, family: 'moving' },
@@ -74,6 +76,7 @@ export const TILES: TileMeta[] = [
   { id: 'triphop', category: 'drums', name: 'Trip hop', hint: 'Slow, heavy, dusty', defaultVolume: 0.5, level: 0.556, reverb: 0.15, family: 'calm' },
   { id: 'dnb', category: 'drums', name: 'Liquid DnB', hint: 'Fast, light two-step', defaultVolume: 0.5, level: 0.726, reverb: 0.08, family: 'driving' },
   { id: 'bossa', category: 'drums', name: 'Bossa nova', hint: 'Clave and a soft pulse', defaultVolume: 0.5, level: 1.02, reverb: 0.12, family: 'calm' },
+  { id: 'rnb', category: 'drums', name: 'R&B', hint: 'Slow, swung, filtered', defaultVolume: 0.5, level: 0.81, reverb: 0.1, family: 'calm' },
 
   { id: 'crackle', category: 'texture', name: 'Vinyl crackle', hint: 'Dust and pops', defaultVolume: 0.5, level: 4.47, reverb: 0, steady: true },
   { id: 'wind', category: 'texture', name: 'Wind', hint: 'Moving air', defaultVolume: 0.5, level: 0.678, reverb: 0.1 },

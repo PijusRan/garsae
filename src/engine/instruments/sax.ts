@@ -67,26 +67,43 @@ function recordLoop(count: number): Layer[] {
   return layers;
 }
 
-export function createSaxLoops(core: Core): Instrument {
+/**
+ * A tape echo from `input` into `out`, `beats` behind (setTempo keeps it there), its repeats darker and wavering a
+ * little as tape does, and coming back off to one side (`pan`), as a mono pedal panned away from the horn does.
+ */
+export function tapeEcho(
+  core: Core,
+  input: AudioNode,
+  out: AudioNode,
+  o: { wet: number; feedback: number; beats: number; pan: number },
+): { setTempo(bpm: number): void } {
   const { ctx } = core;
-  const out = new GainNode(ctx, { gain: 1 });
-  // The octave pedal goes deep: leave the bass's octave to the bass.
-  const hp = new BiquadFilterNode(ctx, { type: 'highpass', frequency: 110, Q: 0.6 });
-  hp.connect(out);
-  // A tape echo a dotted quarter behind, its repeats darker and wavering a little as the tape does.
-  const delay = new DelayNode(ctx, { maxDelayTime: 3, delayTime: 0.9 });
-  const feedback = new GainNode(ctx, { gain: 0.38 });
+  const delay = new DelayNode(ctx, { maxDelayTime: 3, delayTime: (60 / core.bpm) * o.beats });
+  const feedback = new GainNode(ctx, { gain: o.feedback });
   const loopLp = new BiquadFilterNode(ctx, { type: 'lowpass', frequency: 1800, Q: 0.5 });
   const loopHp = new BiquadFilterNode(ctx, { type: 'highpass', frequency: 250, Q: 0.5 });
   const wow = new OscillatorNode(ctx, { frequency: 0.37 });
   const wowDepth = new GainNode(ctx, { gain: 0.0025 });
   wow.connect(wowDepth).connect(delay.delayTime);
   wow.start();
-  const echo = new GainNode(ctx, { gain: 0.22 });
-  // The repeats come back off to one side, as a mono pedal panned away from the horn does.
-  const echoPan = new StereoPannerNode(ctx, { pan: -0.5 });
-  hp.connect(delay).connect(loopLp).connect(loopHp).connect(feedback).connect(delay);
-  loopHp.connect(echo).connect(echoPan).connect(out);
+  const wet = new GainNode(ctx, { gain: o.wet });
+  const pan = new StereoPannerNode(ctx, { pan: o.pan });
+  input.connect(delay).connect(loopLp).connect(loopHp).connect(feedback).connect(delay);
+  loopHp.connect(wet).connect(pan).connect(out);
+  return {
+    setTempo(bpm) {
+      glide(ctx, delay.delayTime, clamp((60 / bpm) * o.beats, 0.15, 2.4), 0.5);
+    },
+  };
+}
+
+export function createSaxLoops(core: Core): Instrument {
+  const { ctx } = core;
+  const out = new GainNode(ctx, { gain: 1 });
+  // The octave pedal goes deep: leave the bass's octave to the bass.
+  const hp = new BiquadFilterNode(ctx, { type: 'highpass', frequency: 110, Q: 0.6 });
+  hp.connect(out);
+  const echo = tapeEcho(core, hp, out, { wet: 0.22, feedback: 0.38, beats: 1.5, pan: -0.5 });
   const horn = tileVoice(core, 'sax', hp);
 
   let layers: Layer[] = [];
@@ -106,9 +123,7 @@ export function createSaxLoops(core: Core): Instrument {
 
   return {
     output: out,
-    setTempo(bpm) {
-      glide(ctx, delay.delayTime, clamp((60 / bpm) * 1.5, 0.4, 2.4), 0.5);
-    },
+    setTempo: echo.setTempo,
     step(s) {
       if (s.stepInBar === 0 && (s.chordChanged || since < 0)) newChord(s);
       if (since < 0) return;
