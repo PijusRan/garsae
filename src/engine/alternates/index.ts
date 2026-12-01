@@ -15,7 +15,7 @@ import type { Alternate, Alternates, GeneratorAlternate, HitAlternate, ModelVoic
 import { createFigureEveryBarArp } from './arp';
 import { fluteWarm, warmFluteAlternate } from './flute';
 import { brightDrone, sawPad } from './pads';
-import { cleanSax, octaveSax, reedSax, sax, saxReed } from './sax';
+import { cleanSax, octaveSax, reedSax, sax, saxReed, subtoneSax } from './sax';
 import type { Core, Instrument } from '../types';
 import type { TileId } from '../../tiles';
 import { faustKit, faustVoice, prepareFaust } from './faust';
@@ -149,11 +149,18 @@ export const ROUNDS: Round[] = [
   {
     round: 9,
     title: 'Sax loops: deep and dreamy',
+    shipped: true,
     listen:
-      'The sax was called an accordion. A is a new subtone tenor, voiced lower: nearly all fundamental, breath in ' +
-      'the upper mids, a scoop into each note and a late vibrato, brighter only as a note swells, a clean octave ' +
-      'under it and much less shimmer. B is the STK reed model it replaced, on the same notes. Listen for a horn ' +
-      'and its air rather than a reed organ.',
+      'Decided: neither. The subtone model (round 10\'s B) and the STK reed (B here) both did not sound like a real ' +
+      'saxophone, and recordings replaced them in round 10. Kept for reference.',
+  },
+  {
+    round: 10,
+    title: 'Recorded saxophones, lots of delay',
+    listen:
+      'The sax tiles now play recordings: a 1926 Conn baritone (Baritone sax, A here) and a tenor (Tenor sax, Sax ' +
+      'chords, Sax lead), each note looped and through a long stereo tape echo. B is the subtone model they ' +
+      'replaced, on the same notes and the same echo. Listen for a real horn.',
   },
 ];
 
@@ -199,8 +206,9 @@ export const ALTERNATES: Alternates = {
   fretless: inRound(2, faustVoice(FAUST_BASS, bassFretless, 2, 0.2, 1.93)),
   // Round 3: the writer the arp's rhythm motif replaced.
   arp: inRound(3, { kind: 'generator', label: 'Figure every bar', create: createFigureEveryBarArp }),
-  // Round 9: the reed model the subtone sax replaced. Round 8: the pedals it was first tested with, and the clean horn.
-  sax: [...inRound(9, reedSax(0.97)), ...inRound(8, octaveSax(0.94), cleanSax(0.97))],
+  // Round 10: the subtone model the recordings replaced. Round 9: the reed model before it. Round 8: the pedals the
+  // reed was first tested with, and the clean horn.
+  sax: [...inRound(10, subtoneSax(1.26)), ...inRound(9, reedSax(1.35)), ...inRound(8, octaveSax(1.46), cleanSax(1.54))],
   // Round 4: the kits Motorik's open kit was chosen over.
   motorik: inRound(4, faustKit('Damped kit', kitMotorikDamped, ['kick', 'snare', 'hat', 'tom'], 2), trimmedSynthKit('Synth kit', 0.5)),
 };

@@ -15,7 +15,8 @@ export const lt: Strings = {
     strings: { name: 'Styginiai', hint: 'Platūs, lėti antplūdžiai' },
     vibes: { name: 'Vibrafonas', hint: 'Minkšti smūgiai, lėtas virpesys' },
     flute: { name: 'Juostinė fleita', hint: 'Ilgos natos su kvėpavimu' },
-    sax: { name: 'Saksofono kilpos', hint: 'Gilus, svajingas saksofonas kilpomis' },
+    sax: { name: 'Baritono saksofonas', hint: 'Gilus, kilpomis, daug aido' },
+    saxtenor: { name: 'Tenoro saksofonas', hint: 'Šiltas, kilpomis, daug aido' },
     saxchords: { name: 'Saksofono akordai', hint: 'Aiškūs akordai, kilpos ritmas' },
     saxlead: { name: 'Saksofono melodija', hint: 'Sielinga melodija viršuje' },
 
@@ -173,6 +174,8 @@ export const lt: Strings = {
 
   aboutText:
     'Įjunkite kelis garsus, nustatykite jų lygius ir palikite Garsæ skambėti, kol dirbate. Kiekvienas garsas yra mažas sintezatorius, grojantis tais pačiais lėtai kintančiais akordais, todėl niekas nesikartoja.',
+  saxCredits:
+    'Saksofonai groja įrašais: baritonas iš Karoryfer Samples „Bear Sax“ (CC0), tenoras iš Music Technology Group (Universitat Pompeu Fabra) „MTG Solo Sax“, per freesound.org (CC BY 4.0). Visa kita sintezuojama.',
   offlineUse: 'Naudojimas neprisijungus',
   offlineAvailable: 'Šiame įrenginyje veikia neprisijungus.',
   working: 'Vykdoma…',

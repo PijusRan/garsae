@@ -1,5 +1,5 @@
-// The other parts of a ridgeclub-style track, on the same horn as the sax loops (faust/dsp/sax.lib): the looped
-// chords and the line on top. In "biting bullets" the sax plays clear changes (iv7, ♭VImaj7, i7 in G♯ minor) as a
+// The other parts of a ridgeclub-style track, on the recorded tenor (samples/sax.ts): the looped chords and the
+// line on top, each through a lot of delay. In "biting bullets" the sax plays clear changes (iv7, ♭VImaj7, i7 in G♯ minor) as a
 // rhythm over the bass and drums, recorded live into a looper and built on as the song plays, and a melody that
 // comes back round with the loop. These do the same over whatever chord loop is playing.
 import { noteDensity } from '../evolution';
@@ -47,7 +47,7 @@ export function createSaxChords(core: Core): Instrument {
   const out = new GainNode(ctx, { gain: 1 });
   const hp = new BiquadFilterNode(ctx, { type: 'highpass', frequency: 90, Q: 0.6 });
   hp.connect(out);
-  const echo = tapeEcho(core, hp, out, { wet: 0.14, feedback: 0.25, beats: 0.75, pan: 0.45 });
+  const echo = tapeEcho(core, hp, out, { wet: 0.35, feedback: 0.45, beats: 0.75 });
   const horn = tileVoice(core, 'saxchords', hp);
   let figure: Hit[] = [];
   let voicing: number[] = [];
@@ -57,7 +57,7 @@ export function createSaxChords(core: Core): Instrument {
   function newChord(s: StepInfo) {
     // The colour tones from D3 to C♯4, over the low root.
     const colour = leadVoicing(colourTones(s), voicing.slice(1), 50, 61);
-    voicing = [placeInRange(s.chord.rootPc, 41), ...colour];
+    voicing = [placeInRange(s.chord.rootPc, 44), ...colour];
     if (!figure.length) figure = chordFigure(s.evolution);
     since = 0;
     chordEnd = s.time + s.barsLeftInChord * s.barDur;
@@ -135,14 +135,14 @@ const LEAD_HI = 77;
  * Sax lead: a melody on top that comes back round, as a looped line does. A two-bar motif (a rhythm and a contour)
  * is played over the chords, its notes fitted to each chord as it comes (long notes land on chord tones, short ones
  * move through the minor pentatonic); the next two bars answer it or rest. The motif stays for a few phrases, then a
- * new one is written. Notes scoop up into pitch and long ones sometimes fall off at the end (models/bank.ts).
+ * new one is written. Most longer notes scoop up into pitch from a semitone under (models/bank.ts).
  */
 export function createSaxLead(core: Core): Instrument {
   const { ctx } = core;
   const out = new GainNode(ctx, { gain: 1 });
   const hp = new BiquadFilterNode(ctx, { type: 'highpass', frequency: 160, Q: 0.6 });
   hp.connect(out);
-  const echo = tapeEcho(core, hp, out, { wet: 0.25, feedback: 0.35, beats: 0.75, pan: -0.35 });
+  const echo = tapeEcho(core, hp, out, { wet: 0.45, feedback: 0.55, beats: 0.75 });
   const horn = tileVoice(core, 'saxlead', hp);
   let motif: Motif | null = null;
   /** What is being played: the motif, its answer, or nothing (a rest), for the current two bars. */

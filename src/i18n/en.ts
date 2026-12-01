@@ -121,6 +121,8 @@ export const en = {
 
   aboutText:
     'Turn on a few tiles, set their levels, and leave Garsæ running while you work. Each tile is a small synthesizer playing over the same slowly changing chords, so nothing loops.',
+  saxCredits:
+    'The sax tiles play recordings: a baritone from Bear Sax by Karoryfer Samples (CC0), and a tenor from MTG Solo Sax by the Music Technology Group, Universitat Pompeu Fabra, via freesound.org (CC BY 4.0). Everything else is synthesized.',
   offlineUse: 'Offline use',
   offlineAvailable: 'Available offline on this device.',
   working: 'Working…',

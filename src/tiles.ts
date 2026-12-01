@@ -4,7 +4,7 @@ export type Category = 'pads' | 'bass' | 'drums' | 'texture' | 'effects';
 
 export const TILE_IDS = [
   // pads / melodies
-  'pad', 'bells', 'arp', 'drone', 'epiano', 'choir', 'piano', 'strings', 'vibes', 'flute', 'sax', 'saxchords', 'saxlead',
+  'pad', 'bells', 'arp', 'drone', 'epiano', 'choir', 'piano', 'strings', 'vibes', 'flute', 'sax', 'saxtenor', 'saxchords', 'saxlead',
   // bass
   'sub', 'walk', 'pulse', 'glide', 'fm', 'rolling', 'reese', 'fretless', 'b808', 'muted',
   // drums (one tile per genre)
@@ -51,9 +51,10 @@ export const TILES: TileMeta[] = [
   { id: 'strings', category: 'pads', name: 'String ensemble', hint: 'Wide, slow swells', defaultVolume: 0.5, level: 0.647, reverb: 0.45, family: 'sustained' },
   { id: 'vibes', category: 'pads', name: 'Vibraphone', hint: 'Soft mallets, slow shimmer', defaultVolume: 0.5, level: 1.73, reverb: 0.4, family: 'melodic' },
   { id: 'flute', category: 'pads', name: 'Tape flute', hint: 'Long, breathy notes', defaultVolume: 0.45, level: 0.919, reverb: 0.4, family: 'sustained' },
-  { id: 'sax', category: 'pads', name: 'Sax loops', hint: 'Deep, dreamy, looped saxophone', defaultVolume: 0.5, level: 0.6, reverb: 0.2, family: 'sustained' },
-  { id: 'saxchords', category: 'pads', name: 'Sax chords', hint: 'Clear changes, looped rhythm', defaultVolume: 0.5, level: 0.53, reverb: 0.15, family: 'melodic' },
-  { id: 'saxlead', category: 'pads', name: 'Sax lead', hint: 'A soulful line on top', defaultVolume: 0.45, level: 0.79, reverb: 0.2, family: 'melodic' },
+  { id: 'sax', category: 'pads', name: 'Baritone sax', hint: 'Deep, looped, lots of echo', defaultVolume: 0.5, level: 0.369, reverb: 0.3, family: 'sustained' },
+  { id: 'saxtenor', category: 'pads', name: 'Tenor sax', hint: 'Warm, looped, lots of echo', defaultVolume: 0.5, level: 0.355, reverb: 0.3, family: 'sustained' },
+  { id: 'saxchords', category: 'pads', name: 'Sax chords', hint: 'Clear changes, looped rhythm', defaultVolume: 0.5, level: 0.279, reverb: 0.2, family: 'melodic' },
+  { id: 'saxlead', category: 'pads', name: 'Sax lead', hint: 'A soulful line on top', defaultVolume: 0.45, level: 0.562, reverb: 0.25, family: 'melodic' },
 
   { id: 'sub', category: 'bass', name: 'Sub bass', hint: 'Deep chord roots', defaultVolume: 0.5, level: 0.287, reverb: 0, family: 'deep' },
   { id: 'walk', category: 'bass', name: 'Walking bass', hint: 'Warm, wandering', defaultVolume: 0.5, level: 0.392, reverb: 0.05, family: 'moving' },

@@ -489,7 +489,7 @@ export async function runSmoke(opts: { wavs?: boolean; compare?: boolean; defaul
   });
   // After ridgeclub's "biting bullets": the sax parts over R&B drums and a bass, iv7, ♭VImaj7, i7 in G♯ minor.
   await add('sax and r&b', {
-    tiles: { sax: 0.4, saxchords: 0.5, saxlead: 0.5, rnb: 0.55, muted: 0.5 },
+    tiles: { sax: 0.4, saxtenor: 0.3, saxchords: 0.45, saxlead: 0.5, rnb: 0.55, muted: 0.5 },
     seconds: 48,
     evolution: 0.5,
     bpm: 65,

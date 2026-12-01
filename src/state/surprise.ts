@@ -53,7 +53,7 @@ const STYLES: Style[] = [
     // After ridgeclub: a looped sax over slow, filtered R&B drums and a deep bass.
     name: 'Sax and R&B',
     weight: 2,
-    bed: { saxchords: 2, sax: 1 },
+    bed: { saxchords: 2, sax: 1, saxtenor: 1 },
     melodic: [{ saxlead: 1 }, 0.85],
     bass: [{ b808: 2, muted: 1, sub: 1 }, 0.85],
     drums: [{ rnb: 1 }, 0.95],
@@ -66,7 +66,7 @@ const STYLES: Style[] = [
   {
     name: 'Lo-fi study',
     weight: 3,
-    bed: { epiano: 3, piano: 2, pad: 1, vibes: 1, sax: 1 },
+    bed: { epiano: 3, piano: 2, pad: 1, vibes: 1, sax: 1, saxtenor: 1 },
     melodic: [{ piano: 1, vibes: 1, bells: 1, flute: 1 }, 0.5],
     bass: [{ muted: 2, walk: 1, sub: 1, fretless: 1 }, 0.7],
     drums: [{ lofi: 3, triphop: 1, rnb: 1 }, 0.9],

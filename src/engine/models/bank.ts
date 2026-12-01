@@ -1,12 +1,10 @@
-// The physical models and Faust drum kits, and how each tile plays its own. Loaded by the engine with a dynamic import, so the page can
-// draw before the models' WebAssembly has arrived.
+// The physical models, Faust drum kits and recorded saxophones, and how each tile plays its own. Loaded by the engine
+// with a dynamic import, so the page can draw before the models' WebAssembly has arrived.
 import bells from '../faust/gen/bells';
 import choir from '../faust/gen/choir';
 import piano from '../faust/gen/piano';
 import strings from '../faust/gen/strings';
 import walk from '../faust/gen/walk';
-import sax from '../faust/gen/sax';
-import saxLead from '../faust/gen/sax_lead';
 import kitAmbient from '../faust/gen/kit_ambient';
 import kitDub from '../faust/gen/kit_dub';
 import kitLofi from '../faust/gen/kit_lofi';
@@ -20,11 +18,13 @@ import type { Voice } from '../drums/voices';
 import { createKit } from '../faust/kit';
 import { compile, FaustNode, loadProcessor, VoicePool } from '../faust/node';
 import type { FaustModel } from '../faust/types';
-import { chance, clamp } from '../random';
+import { clamp } from '../random';
+import { BARITONE, TENOR } from '../samples/sax';
+import { loadSet, sampledVoice } from '../samples/sampler';
 import { midiToFreq } from '../theory';
-import type { KitName, ModelHost, ModelName, ModelVoice } from './host';
+import type { FaustName, KitName, ModelHost, ModelVoice, SampledName } from './host';
 
-const MODELS: Record<ModelName, FaustModel> = { strings, choir, piano, bells, walk, muted: bassMuted, b808: bass808, sax, saxchords: sax, saxlead: saxLead };
+const MODELS: Record<FaustName, FaustModel> = { strings, choir, piano, bells, walk, muted: bassMuted, b808: bass808 };
 
 /** The genres that play on Faust kits: the model, its voices in slot order, and a trim. */
 const KITS: Record<KitName, { model: FaustModel; slots: Voice[]; trim: number }> = {
@@ -43,7 +43,7 @@ const KITS: Record<KitName, { model: FaustModel; slots: Voice[]; trim: number }>
  * little, as they were asked to be softer. The kits' trims (KITS) were matched the same way. The piano is the more
  * realistic model of round 7, a little quieter than it was compared at, so it sits back in the mix.
  */
-const TRIM: Record<ModelName, number> = {
+const TRIM: Record<FaustName, number> = {
   strings: 0.2,
   choir: 1.5,
   piano: 0.8,
@@ -51,14 +51,11 @@ const TRIM: Record<ModelName, number> = {
   walk: 1.95,
   muted: 9.1,
   b808: 4.3,
-  sax: 0.9,
-  saxchords: 1,
-  saxlead: 1,
 };
 
 type Compiled = Awaited<ReturnType<typeof compile>>;
 
-function start(ctx: BaseAudioContext, name: ModelName, c: Compiled): { fx: FaustNode; output: GainNode } {
+function start(ctx: BaseAudioContext, name: FaustName, c: Compiled): { fx: FaustNode; output: GainNode } {
   const fx = new FaustNode(ctx, c);
   const output = new GainNode(ctx, { gain: TRIM[name] });
   fx.node.connect(output);
@@ -66,7 +63,7 @@ function start(ctx: BaseAudioContext, name: ModelName, c: Compiled): { fx: Faust
 }
 
 /** A struck model (bars, mallets): the gate's edge is the hit, and the voice rings for `ring(midi)` seconds. */
-function struck(ctx: BaseAudioContext, name: ModelName, c: Compiled, size: number, ring: (midi: number) => number): ModelVoice {
+function struck(ctx: BaseAudioContext, name: FaustName, c: Compiled, size: number, ring: (midi: number) => number): ModelVoice {
   const { fx, output } = start(ctx, name, c);
   const pool = new VoicePool(size);
   return {
@@ -81,7 +78,7 @@ function struck(ctx: BaseAudioContext, name: ModelName, c: Compiled, size: numbe
 /** A held model (blown, bowed, sung, a damped string): it sounds while the gate is open, then releases for `tail`. */
 function held(
   ctx: BaseAudioContext,
-  name: ModelName,
+  name: FaustName,
   c: Compiled,
   size: number,
   tail: number,
@@ -107,7 +104,7 @@ function held(
 /** Faust's vowel index for the choir's vowels; "ah" would pass through "i" and "e" on its way, so it is a dark "o". */
 const VOWELS = { oo: 4, oh: 3, ah: 3.2 };
 
-const MAKERS: Record<ModelName, (ctx: BaseAudioContext, c: Compiled) => ModelVoice> = {
+const MAKERS: Record<FaustName, (ctx: BaseAudioContext, c: Compiled) => ModelVoice> = {
   // Bowed sections move to the next chord legato: the bow keeps going, the fingers change.
   strings: (ctx, c) => held(ctx, 'strings', c, 6, 1.2, true).voice,
   choir: (ctx, c) => {
@@ -128,41 +125,6 @@ const MAKERS: Record<ModelName, (ctx: BaseAudioContext, c: Compiled) => ModelVoi
   // Each note is plucked afresh; the finger on the string damps the last one.
   walk: (ctx, c) => held(ctx, 'walk', c, 2, 0.15, false).voice,
   muted: (ctx, c) => held(ctx, 'muted', c, 2, 0.1, false).voice,
-  // Each looped note is breathed afresh, and swells out over most of a second.
-  sax: (ctx, c) => held(ctx, 'sax', c, 6, 1.2, false).voice,
-  // The same horn for the sax chords, quicker to speak and drier: each chord is heard as it changes.
-  saxchords: (ctx, c) => {
-    const { voice, fx } = held(ctx, 'saxchords', c, 6, 0.4, false);
-    for (const [name, value] of Object.entries({ rise: 0.12, fall: 0.4, oct: 0.25, shim: 0.08, wet: 0.45 })) {
-      fx.param(name).setValueAtTime(value, 0);
-    }
-    return voice;
-  },
-  saxlead: (ctx, c) => {
-    // A soloist's inflections: most longer notes scoop up into pitch from a semitone under, and now and then a long
-    // one falls off at its end.
-    const { fx, output } = start(ctx, 'saxlead', c);
-    const pool = new VoicePool(2);
-    return {
-      output,
-      note(t, midi, hold, vel) {
-        const until = t + Math.max(hold, 0.05);
-        const { voice } = pool.take(t, midi, until, 0.3);
-        const f = midiToFreq(midi);
-        const freq = fx.param(`freq${voice}`);
-        freq.cancelScheduledValues(t);
-        fx.hold(voice, t, until, { freq: f, vel: clamp(vel, 0, 1) }, false);
-        if (hold > 0.35 && chance(0.45)) {
-          freq.setValueAtTime(f * 2 ** (-1 / 12), t);
-          freq.linearRampToValueAtTime(f, t + 0.1);
-        }
-        if (hold > 1 && chance(0.25)) {
-          freq.setValueAtTime(f, until);
-          freq.linearRampToValueAtTime(f * 2 ** (-3 / 12), until + 0.3);
-        }
-      },
-    };
-  },
   b808: (ctx, c) => {
     // One boom at a time: each new note chokes the one before, which otherwise rings past it.
     const { voice, fx } = held(ctx, 'b808', c, 2, 0.05, false);
@@ -185,19 +147,34 @@ const MAKERS: Record<ModelName, (ctx: BaseAudioContext, c: Compiled) => ModelVoi
   },
 };
 
+/**
+ * The recorded saxophones: the baritone and tenor loops swell in slowly and ring off; the chords speak quicker, so
+ * each change is heard; the lead speaks quickest, and scoops up into most of its longer notes. Levels set so each
+ * tile meets its balance target with its `level` in tiles.ts.
+ */
+const SAMPLED: Record<SampledName, (ctx: BaseAudioContext) => ModelVoice> = {
+  sax: (ctx) => sampledVoice(ctx, BARITONE, { rise: 0.9, fall: 1.2, level: 1 }),
+  saxtenor: (ctx) => sampledVoice(ctx, TENOR, { rise: 0.9, fall: 1.2, level: 1 }),
+  saxchords: (ctx) => sampledVoice(ctx, TENOR, { rise: 0.08, fall: 0.45, level: 1 }),
+  saxlead: (ctx) => sampledVoice(ctx, TENOR, { rise: 0.05, fall: 0.3, scoop: 0.45, level: 1 }),
+};
+
+const isSampled = (name: string): name is SampledName => name in SAMPLED;
+
 /** Loads the worklet and compiles every model, so tiles can create their voices synchronously afterwards. */
 export async function createModelHost(ctx: BaseAudioContext): Promise<ModelHost> {
-  const names = Object.keys(MODELS) as ModelName[];
+  const names = Object.keys(MODELS) as FaustName[];
   const kits = Object.keys(KITS) as KitName[];
   const [, ...compiled] = await Promise.all([
     loadProcessor(ctx),
     ...names.map((n) => compile(MODELS[n])),
     ...kits.map((k) => compile(KITS[k].model)),
   ]);
-  const byName = Object.fromEntries(names.map((n, i) => [n, compiled[i]])) as Record<ModelName, Compiled>;
+  const byName = Object.fromEntries(names.map((n, i) => [n, compiled[i]])) as Record<FaustName, Compiled>;
   const kitsByName = Object.fromEntries(kits.map((k, i) => [k, compiled[names.length + i]])) as Record<KitName, Compiled>;
   return {
-    create: (name) => MAKERS[name](ctx, byName[name]),
+    create: (name) => (isSampled(name) ? SAMPLED[name](ctx) : MAKERS[name](ctx, byName[name])),
     createKit: (name, main, echo) => createKit(ctx, kitsByName[name], KITS[name].slots, KITS[name].trim, main, echo),
+    loadSamples: () => Promise.all([loadSet(ctx, BARITONE), loadSet(ctx, TENOR)]).then(() => {}),
   };
 }

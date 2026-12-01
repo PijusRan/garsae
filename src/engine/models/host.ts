@@ -13,7 +13,11 @@ import type { Core, Instrument } from '../types';
 
 export type { DrumKit };
 
-export type ModelName = 'strings' | 'choir' | 'piano' | 'bells' | 'walk' | 'muted' | 'b808' | 'sax' | 'saxchords' | 'saxlead';
+/** The voices on Faust models. */
+export type FaustName = 'strings' | 'choir' | 'piano' | 'bells' | 'walk' | 'muted' | 'b808';
+/** The voices on recordings (samples/sampler.ts): the sax tiles. */
+export type SampledName = 'sax' | 'saxtenor' | 'saxchords' | 'saxlead';
+export type ModelName = FaustName | SampledName;
 /** The genres that play on Faust kits. */
 export type KitName = 'lofi' | 'techno' | 'dub' | 'ambient' | 'triphop' | 'motorik' | 'rnb';
 export type Vowel = 'oo' | 'oh' | 'ah';
@@ -29,6 +33,8 @@ export interface ModelVoice {
 export interface ModelHost {
   create(name: ModelName): ModelVoice;
   createKit(name: KitName, main: AudioNode, echo: AudioNode | null): DrumKit;
+  /** Fetches every recording now; an offline render waits for this, as it cannot wait for them mid-take. */
+  loadSamples(): Promise<void>;
 }
 
 /** A candidate voice for a melodic tile: it plays into `dest` and takes the same notes as the tile's own voice. */

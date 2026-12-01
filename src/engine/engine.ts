@@ -32,6 +32,7 @@ const FACTORIES: Record<TileId, InstrumentFactory> = {
   vibes: createVibes,
   flute: createTapeFlute,
   sax: createSaxLoops,
+  saxtenor: (core) => createSaxLoops(core, 'saxtenor'),
   saxchords: createSaxChords,
   saxlead: createSaxLead,
   sub: createSub,
@@ -119,7 +120,10 @@ export class Engine {
       models,
     };
     if (opts.alternates) this.core.compare = { alternates: opts.alternates, choice: 0, listeners: new Set() };
-    this.ready = models.ready.then(() => {});
+    // An offline render schedules a whole take at once, so it also waits for the recordings, which a live context
+    // fetches only once a sax tile plays.
+    const offline = typeof OfflineAudioContext !== 'undefined' && this.ctx instanceof OfflineAudioContext;
+    this.ready = models.ready.then((host) => (offline ? host.loadSamples() : undefined));
     this.scheduler = new Scheduler(this.ctx, (step, time) => this.onStep(step, time), () => this.stepDur);
   }
 

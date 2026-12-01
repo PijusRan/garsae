@@ -15,6 +15,7 @@ export function AboutSheet({ offlineSupported, offline, onToggleOffline, onInsta
   return (
     <Sheet title={t.aboutAndOffline} onClose={onClose}>
       <p className="about-text">{t.aboutText}</p>
+      <p className="note">{t.saxCredits}</p>
       <div className="about-row">
         <strong>{t.languageLabel}</strong>
         <LanguageSwitch />

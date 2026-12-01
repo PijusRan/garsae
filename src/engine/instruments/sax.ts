@@ -1,12 +1,12 @@
-// Sax loops: a saxophone layered up on a looper, as saxophonists who build tracks out of their own horn do (ridgeclub,
-// for one: "running effects through my saxophone"). The horn and its pedals (an octave below, a shimmer hall) are a
-// physical model (faust/dsp/sax.dsp); this is the player and the looper.
+// Baritone sax and tenor sax: a saxophone layered up on a looper, with a lot of delay, as saxophonists who build
+// tracks out of their own horn do (ridgeclub, for one: "running effects through my saxophone"). The horns are
+// recordings (samples/sax.ts, played by samples/sampler.ts); this is the player, the looper and the delay.
 //
 // Each chord is recorded as a loop two bars long: one long, swelling note per chord tone, coming in one after another,
 // so the chord builds the way a looped chord does, from one horn. The loop plays round for as long as the chord lasts,
 // every note swelling again in its place, and the voicing moves to the next chord by the smallest steps. The voicings
-// leave the root to the bass and keep the colour: the third, fifth, seventh and ninth, in the tenor's middle. A tape
-// echo, a little unsteady, sits behind it.
+// leave the root to the bass and keep the colour: the third, fifth, seventh and ninth, low in each horn's range. A
+// stereo tape echo, a little unsteady, repeats every note many times over, bouncing from side to side.
 import { noteDensity } from '../evolution';
 import { glide } from '../params';
 import { chance, clamp, pick, rand, randInt } from '../random';
@@ -16,9 +16,9 @@ import { tileVoice } from '../models/host';
 
 /** The looper's length, in 16ths: two bars. */
 const LOOP = 32;
-/** Sax loops voice deep, with their lowest note in here (A2 to G♯3): a tenor's bottom, close to a baritone. */
-const LOW = 45;
-const HIGH = 56;
+/** A voicing's lowest note falls in here by default (D3 to C♯4). */
+const LOW = 50;
+const HIGH = 61;
 
 /** One looped note: where in the loop it comes in, how long it is held, how hard it is played. */
 interface Layer {
@@ -71,43 +71,65 @@ function recordLoop(count: number): Layer[] {
 }
 
 /**
- * A tape echo from `input` into `out`, `beats` behind (setTempo keeps it there), its repeats darker and wavering a
- * little as tape does, and coming back off to one side (`pan`), as a mono pedal panned away from the horn does.
+ * A lot of delay, as on a saxophonist's pedalboard: a stereo tape echo from `input` into `out`, `beats` behind
+ * (setTempo keeps it there), its repeats bouncing left and right and getting darker and a little unsteady as tape
+ * does. With feedback over 0.5 the repeats ring on for many beats, under the next notes.
  */
 export function tapeEcho(
   core: Core,
   input: AudioNode,
   out: AudioNode,
-  o: { wet: number; feedback: number; beats: number; pan: number },
+  o: { wet: number; feedback: number; beats: number },
 ): { setTempo(bpm: number): void } {
   const { ctx } = core;
-  const delay = new DelayNode(ctx, { maxDelayTime: 3, delayTime: (60 / core.bpm) * o.beats });
-  const feedback = new GainNode(ctx, { gain: o.feedback });
-  const loopLp = new BiquadFilterNode(ctx, { type: 'lowpass', frequency: 1800, Q: 0.5 });
-  const loopHp = new BiquadFilterNode(ctx, { type: 'highpass', frequency: 250, Q: 0.5 });
+  const time = (bpm: number) => clamp((60 / bpm) * o.beats, 0.15, 2.4);
+  const left = new DelayNode(ctx, { maxDelayTime: 3, delayTime: time(core.bpm) });
+  const right = new DelayNode(ctx, { maxDelayTime: 3, delayTime: time(core.bpm) });
+  const dark = (node: AudioNode) => {
+    const lp = new BiquadFilterNode(ctx, { type: 'lowpass', frequency: 2400, Q: 0.5 });
+    const hp = new BiquadFilterNode(ctx, { type: 'highpass', frequency: 180, Q: 0.5 });
+    node.connect(lp).connect(hp);
+    return hp;
+  };
+  const fromLeft = dark(left);
+  const fromRight = dark(right);
+  // Left feeds right and right feeds left: each repeat comes from the other side.
+  const toRight = new GainNode(ctx, { gain: o.feedback });
+  const toLeft = new GainNode(ctx, { gain: o.feedback });
+  fromLeft.connect(toRight).connect(right);
+  fromRight.connect(toLeft).connect(left);
+  input.connect(left);
   const wow = new OscillatorNode(ctx, { frequency: 0.37 });
   const wowDepth = new GainNode(ctx, { gain: 0.0025 });
-  wow.connect(wowDepth).connect(delay.delayTime);
+  wow.connect(wowDepth);
+  wowDepth.connect(left.delayTime);
+  wowDepth.connect(right.delayTime);
   wow.start();
+  const merge = new ChannelMergerNode(ctx, { numberOfInputs: 2 });
+  fromLeft.connect(merge, 0, 0);
+  fromRight.connect(merge, 0, 1);
   const wet = new GainNode(ctx, { gain: o.wet });
-  const pan = new StereoPannerNode(ctx, { pan: o.pan });
-  input.connect(delay).connect(loopLp).connect(loopHp).connect(feedback).connect(delay);
-  loopHp.connect(wet).connect(pan).connect(out);
+  merge.connect(wet).connect(out);
   return {
     setTempo(bpm) {
-      glide(ctx, delay.delayTime, clamp((60 / bpm) * o.beats, 0.15, 2.4), 0.5);
+      glide(ctx, left.delayTime, time(bpm), 0.5);
+      glide(ctx, right.delayTime, time(bpm), 0.5);
     },
   };
 }
 
-export function createSaxLoops(core: Core): Instrument {
-  const { ctx } = core;
-  const out = new GainNode(ctx, { gain: 1 });
-  // The octave pedal goes deep: leave the bass's octave to the bass.
-  const hp = new BiquadFilterNode(ctx, { type: 'highpass', frequency: 110, Q: 0.6 });
+/** Where each horn's looped chords sit: their lowest note from `low` to `high`. */
+const RANGES = { sax: [45, 56], saxtenor: [50, 61] } as const;
+
+/** The looper on a horn: the baritone (the Baritone sax tile, 'sax') or the tenor ('saxtenor'). */
+export function createSaxLoops(core: Core, model: 'sax' | 'saxtenor' = 'sax'): Instrument {
+  const out = new GainNode(core.ctx, { gain: 1 });
+  // Leave the bass's octave to the bass.
+  const hp = new BiquadFilterNode(core.ctx, { type: 'highpass', frequency: 70, Q: 0.6 });
   hp.connect(out);
-  const echo = tapeEcho(core, hp, out, { wet: 0.22, feedback: 0.38, beats: 1.5, pan: -0.5 });
-  const horn = tileVoice(core, 'sax', hp);
+  const echo = tapeEcho(core, hp, out, { wet: 0.5, feedback: 0.6, beats: 0.75 });
+  const horn = tileVoice(core, model, hp);
+  const [low, high] = RANGES[model];
 
   let layers: Layer[] = [];
   let voicing: number[] = [];
@@ -116,7 +138,7 @@ export function createSaxLoops(core: Core): Instrument {
   let chordEnd = 0;
 
   function newChord(s: StepInfo) {
-    voicing = leadVoicing(colourTones(s), voicing);
+    voicing = leadVoicing(colourTones(s), voicing, low, high);
     // Livelier settings now and then put the fifth an octave up on top: a fifth layer, above the rest.
     if (chance(0.35 * (noteDensity(s.evolution) - 0.6))) voicing = [...voicing, placeInRange(s.chord.pcs[2], voicing[voicing.length - 1] + 1)];
     if (layers.length !== voicing.length) layers = recordLoop(voicing.length);
