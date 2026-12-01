@@ -48,7 +48,7 @@ const TRIM: Record<ModelName, number> = {
   walk: 1.95,
   muted: 9.1,
   b808: 4.3,
-  sax: 1,
+  sax: 0.9,
 };
 
 type Compiled = Awaited<ReturnType<typeof compile>>;

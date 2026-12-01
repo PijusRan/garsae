@@ -51,7 +51,7 @@ export const TILES: TileMeta[] = [
   { id: 'strings', category: 'pads', name: 'String ensemble', hint: 'Wide, slow swells', defaultVolume: 0.5, level: 0.647, reverb: 0.45, family: 'sustained' },
   { id: 'vibes', category: 'pads', name: 'Vibraphone', hint: 'Soft mallets, slow shimmer', defaultVolume: 0.5, level: 1.73, reverb: 0.4, family: 'melodic' },
   { id: 'flute', category: 'pads', name: 'Tape flute', hint: 'Long, breathy notes', defaultVolume: 0.45, level: 0.919, reverb: 0.4, family: 'sustained' },
-  { id: 'sax', category: 'pads', name: 'Sax loops', hint: 'Layered, processed saxophone', defaultVolume: 0.5, level: 0.636, reverb: 0.2, family: 'sustained' },
+  { id: 'sax', category: 'pads', name: 'Sax loops', hint: 'Layered, processed saxophone', defaultVolume: 0.5, level: 0.58, reverb: 0.2, family: 'sustained' },
 
   { id: 'sub', category: 'bass', name: 'Sub bass', hint: 'Deep chord roots', defaultVolume: 0.5, level: 0.287, reverb: 0, family: 'deep' },
   { id: 'walk', category: 'bass', name: 'Walking bass', hint: 'Warm, wandering', defaultVolume: 0.5, level: 0.392, reverb: 0.05, family: 'moving' },

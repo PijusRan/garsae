@@ -15,7 +15,7 @@ import type { Alternate, Alternates, GeneratorAlternate, HitAlternate, ModelVoic
 import { createFigureEveryBarArp } from './arp';
 import { fluteWarm, warmFluteAlternate } from './flute';
 import { brightDrone, sawPad } from './pads';
-import { cleanSax, frozenSax, sax } from './sax';
+import { cleanSax, octaveSax, sax } from './sax';
 import type { Core, Instrument } from '../types';
 import type { TileId } from '../../tiles';
 import { faustKit, faustVoice, prepareFaust } from './faust';
@@ -140,11 +140,11 @@ export const ROUNDS: Round[] = [
   {
     round: 8,
     title: 'Sax loops: the pedals',
+    shipped: true,
     listen:
-      'A new tile after ridgeclub ("biting bullets"): a soft tenor sax layered on a looper, one swelling note per ' +
-      'chord tone. A is how it ships: an octave pedal under the horn and a shimmer hall. B is the clean horn in the ' +
-      'hall, no octave or shimmer; C turns the octave up and freezes the hall, nearly a synth pad made of sax. Same ' +
-      'notes on all three: listen for which still sounds like a horn yet sits back as a pad.',
+      'Shipped, for now: the deep, frozen setting, the octave pedal up and the hall nearly frozen. B is the setting ' +
+      'the tile was first tested with (octave half up, a little shimmer); C is the clean horn in the hall. Kept for ' +
+      'reference.',
   },
 ];
 
@@ -191,8 +191,8 @@ export const ALTERNATES: Alternates = {
   // Round 3: the writer the arp's rhythm motif replaced.
   arp: inRound(3, { kind: 'generator', label: 'Figure every bar', create: createFigureEveryBarArp }),
   // Round 4: the kits Motorik's open kit was chosen over.
-  // Round 8: the sax loops through other settings of its pedals.
-  sax: inRound(8, cleanSax(1.2), frozenSax(0.9)),
+  // Round 8: the sax loops' pedals it was first tested with, and the clean horn.
+  sax: inRound(8, octaveSax(1.27), cleanSax(1.38)),
   motorik: inRound(4, faustKit('Damped kit', kitMotorikDamped, ['kick', 'snare', 'hat', 'tom'], 2), trimmedSynthKit('Synth kit', 0.5)),
 };
 

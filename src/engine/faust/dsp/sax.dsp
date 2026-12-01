@@ -13,9 +13,9 @@ import("stdfaust.lib");
 
 N = 6;
 
-oct = hslider("oct", 0.5, 0, 1, 0.001) : si.smooth(ba.tau2pole(0.05));
-shim = hslider("shim", 0.3, 0, 0.6, 0.001) : si.smooth(ba.tau2pole(0.05));
-wet = hslider("wet", 0.5, 0, 1, 0.001) : si.smooth(ba.tau2pole(0.05));
+oct = hslider("oct", 0.9, 0, 1, 0.001) : si.smooth(ba.tau2pole(0.05));
+shim = hslider("shim", 0.5, 0, 0.6, 0.001) : si.smooth(ba.tau2pole(0.05));
+wet = hslider("wet", 0.9, 0, 1, 0.001) : si.smooth(ba.tau2pole(0.05));
 
 // STK's Saxofony. The bore's length is split at the blowing position (0.2 of the way along); the reflection at the
 // open end is averaged (a one-zero lowpass, half a sample of delay) and inverted. The two delays carry one sample
