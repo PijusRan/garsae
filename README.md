@@ -22,7 +22,7 @@ Endless, generative focus music in the browser. Toggle instrument tiles, mix the
 
 | | |
 | --- | --- |
-| **Tiles** | 39 instruments you switch on and mix, each with its own level |
+| **Tiles** | 42 instruments you switch on and mix, each with its own level |
 | **Surprise me** | Builds a new mix that always has a harmonic bed under it |
 | **Evolution** | One slider for how far the music drifts, from fixed to restless |
 | **Tempo and key** | Set them yourself; every tile follows |
@@ -38,9 +38,9 @@ No samples and no recordings: all of it is plain Web Audio nodes, mastered live 
 
 | Category | Tiles |
 | --- | --- |
-| **Pads** | Warm pad, Glass bells, Soft arpeggio, Drone, Electric piano, Choir, Felt piano, String ensemble, Vibraphone, Tape flute, Sax loops |
+| **Pads** | Warm pad, Glass bells, Soft arpeggio, Drone, Electric piano, Choir, Felt piano, String ensemble, Vibraphone, Tape flute, Sax loops, Sax chords, Sax lead |
 | **Bass** | Sub bass, Walking bass, Pulse bass, Glide bass, FM bass, Rolling bass, Reese bass, Fretless bass, 808 bass, Muted bass |
-| **Drums** | Lo-fi hip hop, Minimal techno, Dub, Ambient pulse, Breakbeat, Hand drums, Deep house, Trip hop, Liquid DnB, Bossa nova |
+| **Drums** | Lo-fi hip hop, Minimal techno, Dub, Ambient pulse, Breakbeat, Hand drums, Deep house, Trip hop, Liquid DnB, Bossa nova, R&B |
 | **Texture** | Vinyl crackle, Wind, Room hum, Brown noise, Pink noise, Green noise |
 | **Effects** | Amplitude mod, Tape wobble |
 
@@ -69,7 +69,7 @@ npm run build && npm run ui-check   # drives the built app: play, toggle, share 
 
 ## Faust voices
 
-Twelve tiles play on Faust, written in [Faust](https://faust.grame.fr) and run as WebAssembly in an AudioWorklet. Physical models for sax loops (the STK reed-driven saxophone, blown in subtone into a looper, through an octave pedal and a shimmer hall), tape flute (the STK jet-driven waveguide flute, blown softly), string ensemble (Faust's bowed violin string, six desks moving legato), choir (FOF formant voices, sung softly), felt piano (a felt hammer on stiff-string modes, unison pairs that beat, a damper), glass bells (a struck free bar's modes), walking bass (a plucked upright in commuted synthesis: the finger through the body's resonances into a waveguide string), muted bass (a flatwound string damped by foam) and 808 bass (the TR-808's bridged-T circuit tuned to the note). Drum kits for lo-fi, minimal techno, dub, ambient pulse and trip hop, each built from the drums its genre is played on (`faust/dsp/garsae_drums.lib`: modal membranes and bars, wired snares, a PhISEM shaker, models of the TR-808 and TR-909 circuits, sampler grit where the genre was made on samplers). Each pitched model was tuned by measuring the pitch it actually plays at 44.1 and 48 kHz and correcting for it, and each voice and kit trimmed to the loudness of the synth version it replaced. The tile's generator decides every note and hit; the model only plays it. The models load in the background as the page opens, and are part of the offline download.
+Fifteen tiles play on Faust, written in [Faust](https://faust.grame.fr) and run as WebAssembly in an AudioWorklet. Physical models for the three sax tiles (the STK reed-driven saxophone, blown in subtone into a looper, through an octave pedal and a shimmer hall: looped swells, chords on a looped rhythm and a lead line that scoops into its notes), tape flute (the STK jet-driven waveguide flute, blown softly), string ensemble (Faust's bowed violin string, six desks moving legato), choir (FOF formant voices, sung softly), felt piano (a felt hammer on stiff-string modes, unison pairs that beat, a damper), glass bells (a struck free bar's modes), walking bass (a plucked upright in commuted synthesis: the finger through the body's resonances into a waveguide string), muted bass (a flatwound string damped by foam) and 808 bass (the TR-808's bridged-T circuit tuned to the note). Drum kits for lo-fi, minimal techno, dub, ambient pulse, trip hop and R&B, each built from the drums its genre is played on (`faust/dsp/garsae_drums.lib`: modal membranes and bars, wired snares, a PhISEM shaker, models of the TR-808 and TR-909 circuits, sampler grit where the genre was made on samplers). Each pitched model was tuned by measuring the pitch it actually plays at 44.1 and 48 kHz and correcting for it, and each voice and kit trimmed to the loudness of the synth version it replaced. The tile's generator decides every note and hit; the model only plays it. The models load in the background as the page opens, and are part of the offline download.
 
 ```bash
 npm run faust      # recompiles src/engine/faust/dsp/*.dsp into src/engine/faust/gen/ (no Faust install needed)
@@ -88,7 +88,7 @@ src/
   engine/                  audio engine: plain TypeScript, no UI framework
     engine.ts              public commands: start, stop, setTile, setTileVolume, setEvolution, setBpm, setKey, setModulation
     scheduler.ts           0.8 s look-ahead scheduler, ticked by clock.worker.ts
-    chords.ts, theory.ts   hidden chord engine (Dorian) and melodic scale (minor pentatonic)
+    chords.ts, theory.ts   hidden chord engine (Dorian, with iv7 and ♭VImaj7 borrowed from the natural minor) and melodic scale (minor pentatonic)
     evolution.ts           how the Evolution slider maps to mutation, chord swaps, movement and density
     master.ts              mix bus, reverb, tape wobble, amplitude modulation, limiter
     params.ts              glide() helper (no direct .value writes), envelopes
