@@ -10,6 +10,7 @@ import { createAmplitudeMod, createHall, createOrbit, createWidth, createWobble 
 import { HANDOVER_GRACE_LOOPS, handoverChance, handoverCooldownBars } from './evolution';
 import { chance, pick } from './random';
 import { createArp, createBells, createDrone, createPad } from './instruments/pads';
+import { createSaxLoops } from './instruments/sax';
 import { Master, type ModulationSettings } from './master';
 import { comparedGenerator, type Alternates, type Models } from './models/host';
 import { NoiseBank } from './noise';
@@ -29,6 +30,7 @@ const FACTORIES: Record<TileId, InstrumentFactory> = {
   strings: createStrings,
   vibes: createVibes,
   flute: createTapeFlute,
+  sax: createSaxLoops,
   sub: createSub,
   walk: createWalk,
   pulse: createPulse,

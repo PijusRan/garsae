@@ -22,7 +22,7 @@ Endless, generative focus music in the browser. Toggle instrument tiles, mix the
 
 | | |
 | --- | --- |
-| **Tiles** | 38 instruments you switch on and mix, each with its own level |
+| **Tiles** | 39 instruments you switch on and mix, each with its own level |
 | **Surprise me** | Builds a new mix that always has a harmonic bed under it |
 | **Evolution** | One slider for how far the music drifts, from fixed to restless |
 | **Tempo and key** | Set them yourself; every tile follows |
@@ -38,7 +38,7 @@ No samples and no recordings: all of it is plain Web Audio nodes, mastered live 
 
 | Category | Tiles |
 | --- | --- |
-| **Pads** | Warm pad, Glass bells, Soft arpeggio, Drone, Electric piano, Choir, Felt piano, String ensemble, Vibraphone, Tape flute |
+| **Pads** | Warm pad, Glass bells, Soft arpeggio, Drone, Electric piano, Choir, Felt piano, String ensemble, Vibraphone, Tape flute, Sax loops |
 | **Bass** | Sub bass, Walking bass, Pulse bass, Glide bass, FM bass, Rolling bass, Reese bass, Fretless bass, 808 bass, Muted bass |
 | **Drums** | Lo-fi hip hop, Minimal techno, Dub, Ambient pulse, Breakbeat, Hand drums, Deep house, Trip hop, Liquid DnB, Bossa nova |
 | **Texture** | Vinyl crackle, Wind, Room hum, Brown noise, Pink noise, Green noise |
@@ -69,7 +69,7 @@ npm run build && npm run ui-check   # drives the built app: play, toggle, share 
 
 ## Faust voices
 
-Eleven tiles play on Faust, written in [Faust](https://faust.grame.fr) and run as WebAssembly in an AudioWorklet. Physical models for tape flute (the STK jet-driven waveguide flute, blown softly), string ensemble (Faust's bowed violin string, six desks moving legato), choir (FOF formant voices, sung softly), felt piano (a felt hammer on stiff-string modes, unison pairs that beat, a damper), glass bells (a struck free bar's modes), walking bass (a plucked upright in commuted synthesis: the finger through the body's resonances into a waveguide string), muted bass (a flatwound string damped by foam) and 808 bass (the TR-808's bridged-T circuit tuned to the note). Drum kits for lo-fi, minimal techno, dub, ambient pulse and trip hop, each built from the drums its genre is played on (`faust/dsp/garsae_drums.lib`: modal membranes and bars, wired snares, a PhISEM shaker, models of the TR-808 and TR-909 circuits, sampler grit where the genre was made on samplers). Each pitched model was tuned by measuring the pitch it actually plays at 44.1 and 48 kHz and correcting for it, and each voice and kit trimmed to the loudness of the synth version it replaced. The tile's generator decides every note and hit; the model only plays it. The models load in the background as the page opens, and are part of the offline download.
+Twelve tiles play on Faust, written in [Faust](https://faust.grame.fr) and run as WebAssembly in an AudioWorklet. Physical models for sax loops (the STK reed-driven saxophone, blown in subtone into a looper, through an octave pedal and a shimmer hall), tape flute (the STK jet-driven waveguide flute, blown softly), string ensemble (Faust's bowed violin string, six desks moving legato), choir (FOF formant voices, sung softly), felt piano (a felt hammer on stiff-string modes, unison pairs that beat, a damper), glass bells (a struck free bar's modes), walking bass (a plucked upright in commuted synthesis: the finger through the body's resonances into a waveguide string), muted bass (a flatwound string damped by foam) and 808 bass (the TR-808's bridged-T circuit tuned to the note). Drum kits for lo-fi, minimal techno, dub, ambient pulse and trip hop, each built from the drums its genre is played on (`faust/dsp/garsae_drums.lib`: modal membranes and bars, wired snares, a PhISEM shaker, models of the TR-808 and TR-909 circuits, sampler grit where the genre was made on samplers). Each pitched model was tuned by measuring the pitch it actually plays at 44.1 and 48 kHz and correcting for it, and each voice and kit trimmed to the loudness of the synth version it replaced. The tile's generator decides every note and hit; the model only plays it. The models load in the background as the page opens, and are part of the offline download.
 
 ```bash
 npm run faust      # recompiles src/engine/faust/dsp/*.dsp into src/engine/faust/gen/ (no Faust install needed)

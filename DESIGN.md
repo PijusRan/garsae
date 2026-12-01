@@ -25,7 +25,7 @@ Guiding principle: it is a **background player, never a distractor.** All change
 
 ### Handovers
 - Evolution's slowest move: when the chord loop comes round to its first chord, a tile may **hand over** to an off tile of the same **family** (`family` in `src/tiles.ts`), which takes its volume and its own Evolution. The two crossfade from the downbeat over two bars (one for drums, so two grooves never clash for long), and the light moves across the grid. No toast.
-- Families: sustained pads (warm pad, drone, choir, strings, tape flute), melodic pads (bells, arpeggio, electric piano, felt piano, vibraphone), deep bass (sub, 808, glide, Reese), moving bass (walking, fretless, muted, pulse, FM, rolling), calm drums (lo-fi, ambient pulse, hand drums, bossa nova, dub, trip hop), driving drums (techno, deep house, liquid DnB). Breakbeat, texture and effects never swap.
+- Families: sustained pads (warm pad, drone, choir, strings, tape flute, sax loops), melodic pads (bells, arpeggio, electric piano, felt piano, vibraphone), deep bass (sub, 808, glide, Reese), moving bass (walking, fretless, muted, pulse, FM, rolling), calm drums (lo-fi, ambient pulse, hand drums, bossa nova, dub, trip hop), driving drums (techno, deep house, liquid DnB). Breakbeat, texture and effects never swap.
 - How often (`src/engine/evolution.ts`): never below 0.4. Above that, each tile has a `0.01 + 0.32 × (e − 0.4)` chance per loop pass, read from its own Evolution; at most one handover per pass, and at least `64 − 32 × e` bars between any two in the mix. A tile plays two loops before it can hand over, and nothing changes in the first two loops after Play. With four tiles at 75 bpm that measures roughly one handover every 5-6 minutes at 0.5, every 3-4 at 0.7 and every 2-3 at full.
 
 ## Sound source
@@ -36,7 +36,7 @@ Each instrument is a tile. Pads, bass and arps read from a shared hidden chord e
 
 | Category | Tiles |
 |---|---|
-| Pads | warm chord pad, glass bells / sparse notes, soft arpeggio, drone, electric piano, choir, felt piano, string ensemble, vibraphone, tape flute |
+| Pads | warm chord pad, glass bells / sparse notes, soft arpeggio, drone, electric piano, choir, felt piano, string ensemble, vibraphone, tape flute, sax loops |
 | Bass | sub bass, warm walking bass, pulse bass, glide bass, FM bass, rolling bass, Reese bass, fretless bass, 808 bass, muted bass |
 | Drums | one tile per genre (see Drums) |
 | Texture | vinyl crackle, wind / air, room hum / machine, brown / pink / green noise (rain dropped for v1) |
@@ -45,7 +45,7 @@ Each instrument is a tile. Pads, bass and arps read from a shared hidden chord e
 ### Pads / melodies
 - **Each instrument defines its own generator**; there is no single global method. For example, the chord pad drifts between chords, the bells play sparse notes, and the arpeggio arpeggiates.
 - **The soft arpeggio plays a motif**, for focus: it keeps one figure (rhythm, contour and accents) and plays it over each chord, the pitches following the harmony. Predictable sound is easier to stop hearing, but a catchy tune gets stuck in the head, so the figure only changes as the chord loop comes round (usually not at all, sometimes by one small edit: a note moved, dropped or added, or one step turned round) and is retired after 2-6 loops, sooner with Evolution. Rhythm repeats more than pitch. The other melodic tiles still write each phrase fresh; the tape flute and bells, the most voice-like and the brightest, would be the riskiest to give motifs.
-- Acoustic instruments copy the physics that makes them recognisable rather than a general synth patch. The tape flute, strings, choir, felt piano, glass bells and walking, muted and 808 basses are physical models (Faust, in an AudioWorklet): a jet-driven flute, a bowed string, formant voices, a felt hammer on stiff-string modes, a struck free bar, a plucked upright, a foam-damped flatwound, the TR-808's bridged-T circuit. Lo-fi, techno, dub, ambient pulse and trip hop play on Faust drum kits built from the drums each genre is played on. The vibraphone stays additive, its bars tuned 1:4:10 with a motor tremolo.
+- Acoustic instruments copy the physics that makes them recognisable rather than a general synth patch. The sax loops, tape flute, strings, choir, felt piano, glass bells and walking, muted and 808 basses are physical models (Faust, in an AudioWorklet): a reed-driven conical bore, a jet-driven flute, a bowed string, formant voices, a felt hammer on stiff-string modes, a struck free bar, a plucked upright, a foam-damped flatwound, the TR-808's bridged-T circuit. Lo-fi, techno, dub, ambient pulse and trip hop play on Faust drum kits built from the drums each genre is played on. The vibraphone stays additive, its bars tuned 1:4:10 with a motor tremolo.
 
 ### Focus-aid tiles
 - **Noise colours**: brown / pink / green noise variants (Texture).

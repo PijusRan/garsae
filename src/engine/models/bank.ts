@@ -5,6 +5,7 @@ import choir from '../faust/gen/choir';
 import piano from '../faust/gen/piano';
 import strings from '../faust/gen/strings';
 import walk from '../faust/gen/walk';
+import sax from '../faust/gen/sax';
 import kitAmbient from '../faust/gen/kit_ambient';
 import kitDub from '../faust/gen/kit_dub';
 import kitLofi from '../faust/gen/kit_lofi';
@@ -21,7 +22,7 @@ import { clamp } from '../random';
 import { midiToFreq } from '../theory';
 import type { KitName, ModelHost, ModelName, ModelVoice } from './host';
 
-const MODELS: Record<ModelName, FaustModel> = { strings, choir, piano, bells, walk, muted: bassMuted, b808: bass808 };
+const MODELS: Record<ModelName, FaustModel> = { strings, choir, piano, bells, walk, muted: bassMuted, b808: bass808, sax };
 
 /** The genres that play on Faust kits: the model, its voices in slot order, and a trim. */
 const KITS: Record<KitName, { model: FaustModel; slots: Voice[]; trim: number }> = {
@@ -47,6 +48,7 @@ const TRIM: Record<ModelName, number> = {
   walk: 1.95,
   muted: 9.1,
   b808: 4.3,
+  sax: 1,
 };
 
 type Compiled = Awaited<ReturnType<typeof compile>>;
@@ -121,6 +123,8 @@ const MAKERS: Record<ModelName, (ctx: BaseAudioContext, c: Compiled) => ModelVoi
   // Each note is plucked afresh; the finger on the string damps the last one.
   walk: (ctx, c) => held(ctx, 'walk', c, 2, 0.15, false).voice,
   muted: (ctx, c) => held(ctx, 'muted', c, 2, 0.1, false).voice,
+  // Each looped note is breathed afresh, and swells out over most of a second.
+  sax: (ctx, c) => held(ctx, 'sax', c, 6, 1, false).voice,
   b808: (ctx, c) => {
     // One boom at a time: each new note chokes the one before, which otherwise rings past it.
     const { voice, fx } = held(ctx, 'b808', c, 2, 0.05, false);
