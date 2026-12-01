@@ -129,11 +129,11 @@ const MAKERS: Record<ModelName, (ctx: BaseAudioContext, c: Compiled) => ModelVoi
   walk: (ctx, c) => held(ctx, 'walk', c, 2, 0.15, false).voice,
   muted: (ctx, c) => held(ctx, 'muted', c, 2, 0.1, false).voice,
   // Each looped note is breathed afresh, and swells out over most of a second.
-  sax: (ctx, c) => held(ctx, 'sax', c, 6, 1, false).voice,
+  sax: (ctx, c) => held(ctx, 'sax', c, 6, 1.2, false).voice,
   // The same horn for the sax chords, quicker to speak and drier: each chord is heard as it changes.
   saxchords: (ctx, c) => {
     const { voice, fx } = held(ctx, 'saxchords', c, 6, 0.4, false);
-    for (const [name, value] of Object.entries({ rise: 0.12, fall: 0.35, oct: 0.3, shim: 0.15, wet: 0.4 })) {
+    for (const [name, value] of Object.entries({ rise: 0.12, fall: 0.4, oct: 0.25, shim: 0.08, wet: 0.45 })) {
       fx.param(name).setValueAtTime(value, 0);
     }
     return voice;

@@ -16,9 +16,9 @@ import { tileVoice } from '../models/host';
 
 /** The looper's length, in 16ths: two bars. */
 const LOOP = 32;
-/** Voicings sit with their lowest note in here (D3 to C♯4). */
-const LOW = 50;
-const HIGH = 61;
+/** Sax loops voice deep, with their lowest note in here (A2 to G♯3): a tenor's bottom, close to a baritone. */
+const LOW = 45;
+const HIGH = 56;
 
 /** One looped note: where in the loop it comes in, how long it is held, how hard it is played. */
 interface Layer {
@@ -34,16 +34,19 @@ export function colourTones(s: StepInfo): number[] {
   return pcs;
 }
 
-/** A close voicing of `pcs` from each lowest note in range, the one that moves least from `prev` (or sits lowest). */
-export function leadVoicing(pcs: number[], prev: number[]): number[] {
+/**
+ * A close voicing of `pcs` with its lowest note from `low` to `high`: the one that moves least from `prev`, or with
+ * none, the one with its lowest note nearest `low` + 3.
+ */
+export function leadVoicing(pcs: number[], prev: number[], low = LOW, high = HIGH): number[] {
   let best: number[] = [];
   let bestCost = Infinity;
-  for (let base = LOW; base <= HIGH; base++) {
+  for (let base = low; base <= high; base++) {
     if (!pcs.includes(base % 12)) continue;
     const notes = pcs.map((pc) => placeInRange(pc, base)).sort((a, b) => a - b);
     const cost = prev.length
       ? notes.reduce((sum, m, i) => sum + Math.abs(m - (prev[i] ?? prev[prev.length - 1])), 0)
-      : Math.abs(base - 53);
+      : Math.abs(base - (low + 3));
     if (cost < bestCost) {
       bestCost = cost;
       best = notes;

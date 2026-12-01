@@ -55,7 +55,8 @@ export function createSaxChords(core: Core): Instrument {
   let chordEnd = 0;
 
   function newChord(s: StepInfo) {
-    const colour = leadVoicing(colourTones(s), voicing.slice(1));
+    // The colour tones from D3 to C♯4, over the low root.
+    const colour = leadVoicing(colourTones(s), voicing.slice(1), 50, 61);
     voicing = [placeInRange(s.chord.rootPc, 41), ...colour];
     if (!figure.length) figure = chordFigure(s.evolution);
     since = 0;

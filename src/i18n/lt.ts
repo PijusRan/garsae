@@ -15,7 +15,7 @@ export const lt: Strings = {
     strings: { name: 'Styginiai', hint: 'Platūs, lėti antplūdžiai' },
     vibes: { name: 'Vibrafonas', hint: 'Minkšti smūgiai, lėtas virpesys' },
     flute: { name: 'Juostinė fleita', hint: 'Ilgos natos su kvėpavimu' },
-    sax: { name: 'Saksofono kilpos', hint: 'Sluoksniuotas, apdorotas saksofonas' },
+    sax: { name: 'Saksofono kilpos', hint: 'Gilus, svajingas saksofonas kilpomis' },
     saxchords: { name: 'Saksofono akordai', hint: 'Aiškūs akordai, kilpos ritmas' },
     saxlead: { name: 'Saksofono melodija', hint: 'Sielinga melodija viršuje' },
 
