@@ -35,7 +35,7 @@ export function faustKit(label: string, model: FaustModel, slots: Voice[], trim:
 /**
  * A Faust voice for a melodic tile: notes held from t for their hold (the model's gate), `size` voices taken in turn,
  * each ringing on for `tail` after its note (`legato`: a note on the same voice carries on without a new attack).
- * `extra` adds controls per note.
+ * `extra` adds controls per note; `controls` sets the model's own controls (a pedal's settings, say) once.
  */
 export function faustVoice(
   label: string,
@@ -45,12 +45,14 @@ export function faustVoice(
   trim: number,
   extra: (midi: number) => Record<string, number> = () => ({}),
   legato = false,
+  controls: Record<string, number> = {},
 ): NoteAlternate {
   return {
     kind: 'notes',
     label,
     create(core, dest): ModelVoice {
       const fx = new FaustNode(core.ctx, ready(model));
+      for (const [name, value] of Object.entries(controls)) fx.param(name).setValueAtTime(value, 0);
       const output = new GainNode(core.ctx, { gain: trim });
       fx.node.connect(output).connect(dest);
       const pool = new VoicePool(size);
