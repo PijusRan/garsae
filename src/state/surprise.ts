@@ -51,7 +51,7 @@ const STYLES: Style[] = [
   {
     name: 'Lo-fi study',
     weight: 3,
-    bed: { epiano: 3, piano: 2, pad: 1, vibes: 1 },
+    bed: { epiano: 3, piano: 2, pad: 1, vibes: 1, sax: 1 },
     melodic: [{ piano: 1, vibes: 1, bells: 1, flute: 1 }, 0.5],
     bass: [{ muted: 2, walk: 1, sub: 1, fretless: 1 }, 0.7],
     drums: [{ lofi: 3, triphop: 1 }, 0.9],
@@ -103,7 +103,7 @@ const STYLES: Style[] = [
   {
     name: 'Night trip hop',
     weight: 2,
-    bed: { strings: 1, pad: 1, choir: 1, epiano: 1 },
+    bed: { strings: 1, pad: 1, choir: 1, epiano: 1, sax: 1 },
     melodic: [{ piano: 1, bells: 1, flute: 1 }, 0.5],
     bass: [{ reese: 1, b808: 1, sub: 1, glide: 1 }, 0.85],
     drums: [{ triphop: 3, lofi: 1 }, 0.9],
