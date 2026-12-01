@@ -258,6 +258,8 @@ interface Scenario {
   key?: number;
   /** Makes the take repeatable: the same notes on every run, over a fixed chord loop (i, bVII, bIII, IV). */
   seed?: number;
+  /** Plays this chord loop (degrees, two bars each; theory.ts) instead of a random or the seed's. */
+  loop?: number[];
 }
 
 /** A small seeded generator (mulberry32) to stand in for Math.random while a repeatable take is scheduled. */
@@ -285,6 +287,7 @@ async function render(s: Scenario): Promise<AudioBuffer> {
       engine.setCompareChoice(s.alternate);
     }
     if (s.seed !== undefined) engine.chords.loop = [0, 6, 2, 3].map((degree) => ({ degree, bars: 2 }));
+    if (s.loop) engine.chords.loop = s.loop.map((degree) => ({ degree, bars: 2 }));
     engine.setBpm(s.bpm ?? 80);
     engine.setKey(s.key ?? 9);
     engine.setEvolution(s.evolution ?? 0.5);
@@ -483,6 +486,15 @@ export async function runSmoke(opts: { wavs?: boolean; compare?: boolean; defaul
     seconds: 20,
     evolution: 1,
     bpm: 130,
+  });
+  // After ridgeclub's "biting bullets": the sax parts over R&B drums and a bass, iv7, ♭VImaj7, i7 in G♯ minor.
+  await add('sax and r&b', {
+    tiles: { sax: 0.4, saxchords: 0.5, saxlead: 0.5, rnb: 0.55, muted: 0.5 },
+    seconds: 48,
+    evolution: 0.5,
+    bpm: 65,
+    key: 8,
+    loop: [7, 8, 0, 0],
   });
   await add('breakbeat evolution 1', { tiles: { breaks: 0.3, pad: 0.6 }, seconds: 30, evolution: 1, bpm: 88 });
   await add('am + wobble on pad', { tiles: { pad: 0.7, am: 0.6, wobble: 0.6 }, seconds: 16 });
