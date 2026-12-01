@@ -83,7 +83,7 @@ const TIMER_FADE_MS = 30_000;
 /** How a category's tiles fall into columns: more than six make two rows as even as can be, fewer sit on one. The CSS reads these. */
 function categoryGrid(category: Category): CSSProperties {
   const count = TILES.filter((tile) => tile.category === category).length;
-  const cols = count > 6 ? Math.min(6, Math.ceil(count / 2)) : 6;
+  const cols = count > 6 ? Math.min(7, Math.ceil(count / 2)) : 6;
   return { '--cols': cols, '--tab-cols': count > 6 ? 5 : 3, '--rows': Math.ceil(count / cols) } as CSSProperties;
 }
 
