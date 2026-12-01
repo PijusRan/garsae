@@ -80,10 +80,10 @@ const WELCOME_LEAVE_MS = 500;
 /** The session timer starts fading this long before it ends. */
 const TIMER_FADE_MS = 30_000;
 
-/** How a category's tiles fall into columns: ten make two even rows, fewer sit on one. The CSS reads these. */
+/** How a category's tiles fall into columns: more than six make two rows as even as can be, fewer sit on one. The CSS reads these. */
 function categoryGrid(category: Category): CSSProperties {
   const count = TILES.filter((tile) => tile.category === category).length;
-  const cols = count > 6 ? 5 : 6;
+  const cols = count > 6 ? Math.min(6, Math.ceil(count / 2)) : 6;
   return { '--cols': cols, '--tab-cols': count > 6 ? 5 : 3, '--rows': Math.ceil(count / cols) } as CSSProperties;
 }
 
