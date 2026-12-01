@@ -15,7 +15,7 @@ import type { Alternate, Alternates, GeneratorAlternate, HitAlternate, ModelVoic
 import { createFigureEveryBarArp } from './arp';
 import { fluteWarm, warmFluteAlternate } from './flute';
 import { brightDrone, sawPad } from './pads';
-import { cleanSax, octaveSax, sax } from './sax';
+import { cleanSax, octaveSax, reedSax, sax, saxReed } from './sax';
 import type { Core, Instrument } from '../types';
 import type { TileId } from '../../tiles';
 import { faustKit, faustVoice, prepareFaust } from './faust';
@@ -146,6 +146,15 @@ export const ROUNDS: Round[] = [
       'the tile was first tested with (octave half up, a little shimmer); C is the clean horn in the hall. Kept for ' +
       'reference.',
   },
+  {
+    round: 9,
+    title: 'Sax loops: deep and dreamy',
+    listen:
+      'The sax was called an accordion. A is a new subtone tenor, voiced lower: nearly all fundamental, breath in ' +
+      'the upper mids, a scoop into each note and a late vibrato, brighter only as a note swells, a clean octave ' +
+      'under it and much less shimmer. B is the STK reed model it replaced, on the same notes. Listen for a horn ' +
+      'and its air rather than a reed organ.',
+  },
 ];
 
 export const CURRENT_ROUND = ROUNDS[ROUNDS.length - 1].round;
@@ -190,9 +199,9 @@ export const ALTERNATES: Alternates = {
   fretless: inRound(2, faustVoice(FAUST_BASS, bassFretless, 2, 0.2, 1.93)),
   // Round 3: the writer the arp's rhythm motif replaced.
   arp: inRound(3, { kind: 'generator', label: 'Figure every bar', create: createFigureEveryBarArp }),
+  // Round 9: the reed model the subtone sax replaced. Round 8: the pedals it was first tested with, and the clean horn.
+  sax: [...inRound(9, reedSax(0.97)), ...inRound(8, octaveSax(0.94), cleanSax(0.97))],
   // Round 4: the kits Motorik's open kit was chosen over.
-  // Round 8: the sax loops' pedals it was first tested with, and the clean horn.
-  sax: inRound(8, octaveSax(1.27), cleanSax(1.38)),
   motorik: inRound(4, faustKit('Damped kit', kitMotorikDamped, ['kick', 'snare', 'hat', 'tom'], 2), trimmedSynthKit('Synth kit', 0.5)),
 };
 
@@ -220,7 +229,7 @@ export const MIX_ALTERNATES: MixAlternate[] = [
 
 /** Compiles the Faust alternates for a context; await it before switching tiles on with alternates. */
 export function prepareAlternates(ctx: BaseAudioContext): Promise<void> {
-  return prepareFaust(ctx, [kitBossa, kitDnb, kitHands, kitMotorikDamped, bassFretless, strings, flute, fluteWarm, pianoOld, sax]);
+  return prepareFaust(ctx, [kitBossa, kitDnb, kitHands, kitMotorikDamped, bassFretless, strings, flute, fluteWarm, pianoOld, sax, saxReed]);
 }
 
 /** The round a tile's alternates belong to (its newest). */
