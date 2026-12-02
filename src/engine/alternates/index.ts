@@ -15,6 +15,8 @@ import type { Alternate, Alternates, GeneratorAlternate, HitAlternate, ModelVoic
 import { createFigureEveryBarArp } from './arp';
 import { fluteWarm, warmFluteAlternate } from './flute';
 import { brightDrone, sawPad } from './pads';
+import { createSaxLoops } from '../instruments/sax';
+import { createSaxChords, createSaxLead } from '../instruments/saxparts';
 import { cleanSax, octaveSax, reedSax, sax, saxReed, subtoneSax } from './sax';
 import type { Core, Instrument } from '../types';
 import type { TileId } from '../../tiles';
@@ -157,10 +159,20 @@ export const ROUNDS: Round[] = [
   {
     round: 10,
     title: 'Recorded saxophones, lots of delay',
+    shipped: true,
     listen:
       'The sax tiles now play recordings: a 1926 Conn baritone (Baritone sax, A here) and a tenor (Tenor sax, Sax ' +
       'chords, Sax lead), each note looped and through a long stereo tape echo. B is the subtone model they ' +
-      'replaced, on the same notes and the same echo. Listen for a real horn.',
+      'replaced, on the same notes and the same echo. Shipped: the recordings. Kept for reference.',
+  },
+  {
+    round: 11,
+    title: 'Trippy sax pedals',
+    listen:
+      'All four sax tiles through a pedalboard: a slow phaser, tape warble and a stereo echo whose repeats climb an ' +
+      'octave, with a reverse reverb that blooms after each note and a long hall shared on the master; Evolution ' +
+      'sets how far the swirl and the shimmer go. B is the plain stereo echo they had before (the shared reverbs are ' +
+      'on the tile, so B has them too). B writes its own notes, so judge the feel.',
   },
 ];
 
@@ -172,6 +184,7 @@ const inRound = (round: number, ...alts: Omit<Alternate, 'round'>[]): Alternate[
 const OLD_SYNTH = 'Old synth voice';
 const FAUST_KIT = 'Faust kit';
 const FAUST_BASS = 'Faust model';
+const PLAIN = 'Plain echo';
 
 export const ALTERNATES: Alternates = {
   // The synth voices the physical models replaced.
@@ -208,7 +221,16 @@ export const ALTERNATES: Alternates = {
   arp: inRound(3, { kind: 'generator', label: 'Figure every bar', create: createFigureEveryBarArp }),
   // Round 10: the subtone model the recordings replaced. Round 9: the reed model before it. Round 8: the pedals the
   // reed was first tested with, and the clean horn.
-  sax: [...inRound(10, subtoneSax(1.26)), ...inRound(9, reedSax(1.35)), ...inRound(8, octaveSax(1.46), cleanSax(1.54))],
+  // Round 11: the sax tiles through only the plain stereo echo, before the pedalboard.
+  saxtenor: inRound(11, trimmedGenerator(PLAIN, 1.23, (c) => createSaxLoops(c, 'saxtenor', false))),
+  saxchords: inRound(11, trimmedGenerator(PLAIN, 1.27, (c) => createSaxChords(c, false))),
+  saxlead: inRound(11, trimmedGenerator(PLAIN, 1.4, (c) => createSaxLead(c, false))),
+  sax: [
+    ...inRound(11, trimmedGenerator(PLAIN, 1.29, (c) => createSaxLoops(c, 'sax', false))),
+    ...inRound(10, subtoneSax(1.01)),
+    ...inRound(9, reedSax(1.35)),
+    ...inRound(8, octaveSax(1.3), cleanSax(1.27)),
+  ],
   // Round 4: the kits Motorik's open kit was chosen over.
   motorik: inRound(4, faustKit('Damped kit', kitMotorikDamped, ['kick', 'snare', 'hat', 'tom'], 2), trimmedSynthKit('Synth kit', 0.5)),
 };
