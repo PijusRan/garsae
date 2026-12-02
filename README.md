@@ -34,7 +34,7 @@ Endless, generative focus music in the browser. Toggle instrument tiles, mix the
 
 ## Instruments
 
-Everything but the saxophones is synthesized: plain Web Audio nodes and Faust models, mastered live to about -17 LUFS. The sax tiles play recordings, a baritone and a tenor (credits below), each note looped and through a lot of delay; they are fetched only when a sax tile first plays.
+Everything but the saxophones is synthesized: plain Web Audio nodes and Faust models, mastered live to about -17 LUFS. The sax tiles play recordings, a baritone and a tenor (credits below), each note looped and through a psychedelic pedalboard: a slow phaser, tape warble, a stereo echo whose repeats climb an octave, a reverse reverb and a long hall; they are fetched only when a sax tile first plays.
 
 | Category | Tiles |
 | --- | --- |

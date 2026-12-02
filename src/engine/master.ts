@@ -7,7 +7,7 @@
 // Wobble, amplitude modulation, width, orbit and hall are parameters, so a later "focus profile"
 // can drive them as a preset layer without a rewrite.
 import { glide, volumeToGain } from './params';
-import { createImpulse } from './reverb';
+import { createImpulse, createReverseImpulse } from './reverb';
 
 /** The loudest a sample may be: -1 dBFS. Streaming masters use the same ceiling, to leave room between samples. */
 const CEILING = 10 ** (-1 / 20);
@@ -88,6 +88,31 @@ export class Master {
   private hallDry: GainNode;
   private widthTrim: GainNode;
   private sources: OscillatorNode[] = [];
+  private pedalSends: { hall: AudioNode; reverse: AudioNode } | null = null;
+
+  /**
+   * The sax pedals' two reverbs, shared by every sax tile (instruments/saxfx.ts): a long, dark hall and a reverse
+   * reverb, each tile sending to them after its own volume. Built the first time a tile asks, so a mix without the
+   * saxes never pays for them.
+   */
+  get saxSends(): { hall: AudioNode; reverse: AudioNode } {
+    if (!this.pedalSends) {
+      const { ctx } = this;
+      const hall = new GainNode(ctx, { gain: 1 });
+      hall
+        .connect(new BiquadFilterNode(ctx, { type: 'highpass', frequency: 150 }))
+        .connect(new ConvolverNode(ctx, { buffer: createImpulse(ctx, 7, 2.6) }))
+        .connect(new BiquadFilterNode(ctx, { type: 'lowpass', frequency: 4500, Q: 0.5 }))
+        .connect(this.mix);
+      const reverse = new GainNode(ctx, { gain: 1 });
+      reverse
+        .connect(new BiquadFilterNode(ctx, { type: 'highpass', frequency: 150 }))
+        .connect(new ConvolverNode(ctx, { buffer: createReverseImpulse(ctx), disableNormalization: true }))
+        .connect(this.mix);
+      this.pedalSends = { hall, reverse };
+    }
+    return this.pedalSends;
+  }
 
   constructor(private ctx: BaseAudioContext) {
     this.mix = new GainNode(ctx, { gain: 0.8 });

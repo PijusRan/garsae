@@ -73,3 +73,29 @@ export function createImpulse(ctx: BaseAudioContext, seconds = 3, size = 1): Aud
   }
   return buf;
 }
+
+/**
+ * A backwards bloom: noise rising over `seconds` and stopping dead, opening up from dark as it rises, so each sound
+ * comes back as a swell that rushes up to it, as a reversed reverb does. Normalised to unit energy per channel.
+ */
+export function createReverseImpulse(ctx: BaseAudioContext, seconds = 1.4): AudioBuffer {
+  const sr = ctx.sampleRate;
+  const n = Math.floor(sr * seconds);
+  const buf = ctx.createBuffer(2, n, sr);
+  for (let c = 0; c < 2; c++) {
+    const data = buf.getChannelData(c);
+    let low = 0;
+    let sq = 0;
+    for (let i = 0; i < n; i++) {
+      const x = i / n;
+      // A one-pole lowpass from about 600 Hz to 6 kHz.
+      const a = 1 - Math.exp((-2 * Math.PI * (600 + 5400 * x * x)) / sr);
+      low += (Math.random() * 2 - 1 - low) * a;
+      data[i] = low * x * x * x;
+      sq += data[i] * data[i];
+    }
+    const norm = 1 / Math.sqrt(sq);
+    for (let i = 0; i < n; i++) data[i] *= norm;
+  }
+  return buf;
+}

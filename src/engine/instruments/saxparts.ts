@@ -1,5 +1,6 @@
 // The other parts of a ridgeclub-style track, on the recorded tenor (samples/sax.ts): the looped chords and the
-// line on top, each through a lot of delay. In "biting bullets" the sax plays clear changes (iv7, ♭VImaj7, i7 in G♯ minor) as a
+// line on top, each through the sax pedals (saxfx.ts). `trippy` false plays through only the plain stereo echo they
+// had before (for the compare page). In "biting bullets" the sax plays clear changes (iv7, ♭VImaj7, i7 in G♯ minor) as a
 // rhythm over the bass and drums, recorded live into a looper and built on as the song plays, and a melody that
 // comes back round with the loop. These do the same over whatever chord loop is playing.
 import { noteDensity } from '../evolution';
@@ -7,7 +8,8 @@ import { chance, clamp, pick, rand, weightedPick } from '../random';
 import { chordInPentatonic, notesInRange, pentatonicNotes, placeInRange } from '../theory';
 import type { Core, Instrument, StepInfo } from '../types';
 import { tileVoice } from '../models/host';
-import { colourTones, leadVoicing, tapeEcho } from './sax';
+import { colourTones, leadVoicing } from './sax';
+import { PEDALS, saxPedals } from './saxfx';
 
 /** A loop's length, in 16ths: two bars. */
 const LOOP = 32;
@@ -42,12 +44,12 @@ function chordFigure(e: number): Hit[] {
  * root sits low under the colour tones (third, fifth, seventh, ninth), the voicing moving to the next chord by the
  * smallest steps. Quicker to speak and drier than the sax loops (models/bank.ts), with a short tape slap.
  */
-export function createSaxChords(core: Core): Instrument {
+export function createSaxChords(core: Core, trippy = true): Instrument {
   const { ctx } = core;
   const out = new GainNode(ctx, { gain: 1 });
   const hp = new BiquadFilterNode(ctx, { type: 'highpass', frequency: 90, Q: 0.6 });
   hp.connect(out);
-  const echo = tapeEcho(core, hp, out, { wet: 0.35, feedback: 0.45, beats: 0.75 });
+  const board = saxPedals(core, hp, out, trippy ? PEDALS.chords : null, { wet: 0.35, feedback: 0.45 });
   const horn = tileVoice(core, 'saxchords', hp);
   let figure: Hit[] = [];
   let voicing: number[] = [];
@@ -65,7 +67,8 @@ export function createSaxChords(core: Core): Instrument {
 
   return {
     output: out,
-    setTempo: echo.setTempo,
+    setTempo: board.setTempo,
+    setEvolution: board.setEvolution,
     step(s) {
       if (s.stepInBar === 0 && (s.chordChanged || since < 0)) newChord(s);
       if (since < 0) return;
@@ -137,12 +140,12 @@ const LEAD_HI = 77;
  * move through the minor pentatonic); the next two bars answer it or rest. The motif stays for a few phrases, then a
  * new one is written. Most longer notes scoop up into pitch from a semitone under (models/bank.ts).
  */
-export function createSaxLead(core: Core): Instrument {
+export function createSaxLead(core: Core, trippy = true): Instrument {
   const { ctx } = core;
   const out = new GainNode(ctx, { gain: 1 });
   const hp = new BiquadFilterNode(ctx, { type: 'highpass', frequency: 160, Q: 0.6 });
   hp.connect(out);
-  const echo = tapeEcho(core, hp, out, { wet: 0.45, feedback: 0.55, beats: 0.75 });
+  const board = saxPedals(core, hp, out, trippy ? PEDALS.lead : null, { wet: 0.45, feedback: 0.55 });
   const horn = tileVoice(core, 'saxlead', hp);
   let motif: Motif | null = null;
   /** What is being played: the motif, its answer, or nothing (a rest), for the current two bars. */
@@ -165,7 +168,8 @@ export function createSaxLead(core: Core): Instrument {
 
   return {
     output: out,
-    setTempo: echo.setTempo,
+    setTempo: board.setTempo,
+    setEvolution: board.setEvolution,
     step(s) {
       // Phrases fall in four-bar cycles of the song's bars, so they start where a phrase would.
       const barInCycle = s.bar % 4;

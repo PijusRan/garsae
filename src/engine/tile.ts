@@ -42,6 +42,11 @@ export class Tile {
         const send = new GainNode(ctx, { gain: meta.reverb });
         this.bus.connect(send).connect(master.reverbIn);
       }
+      if (meta.sends) {
+        const { hall, reverse } = master.saxSends;
+        this.bus.connect(new GainNode(ctx, { gain: meta.sends.hall })).connect(hall);
+        this.bus.connect(new GainNode(ctx, { gain: meta.sends.reverse })).connect(reverse);
+      }
     }
     instrument.setEvolution?.(core.evolution);
     instrument.setTempo?.(core.bpm);
