@@ -168,11 +168,12 @@ export const ROUNDS: Round[] = [
   {
     round: 11,
     title: 'Trippy sax pedals',
+    shipped: true,
     listen:
-      'All four sax tiles through a pedalboard: a slow phaser, tape warble and a stereo echo whose repeats climb an ' +
-      'octave, with a reverse reverb that blooms after each note and a long hall shared on the master; Evolution ' +
-      'sets how far the swirl and the shimmer go. B is the plain stereo echo they had before (the shared reverbs are ' +
-      'on the tile, so B has them too). B writes its own notes, so judge the feel.',
+      'Shipped: all four sax tiles through a pedalboard, a slow phaser, tape warble and a stereo echo whose repeats ' +
+      'climb an octave, with a reverse reverb that blooms after each note and a long hall shared on the master; ' +
+      'Evolution sets how far the swirl and the shimmer go. B is the plain stereo echo they had before (with the ' +
+      'shared reverbs, which are on the tile). Kept for reference.',
   },
 ];
 
